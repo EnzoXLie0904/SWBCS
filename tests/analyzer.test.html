@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AOEWS WorkloadAnalyzer Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    h1 { color: #14213D; border-bottom: 2px solid #D4C9B8; padding-bottom: 0.5rem; }
+    h2 { color: #5A6A8A; margin-top: 2rem; }
+    .test { border: 1px solid #D4C9B8; border-radius: 8px; padding: 1rem; margin: 1rem 0; background: #FEFDF8; }
+    .test.pass { border-left: 4px solid #7AA874; }
+    .test.fail { border-left: 4px solid #E05A4A; }
+    .test-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .test-name { font-weight: 600; font-size: 1.1rem; }
+    .badge { padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; }
+    .badge-pass { background: #E8F2E6; color: #7AA874; }
+    .badge-fail { background: #FDEAE8; color: #E05A4A; }
+    .badge-pending { background: #FEF3E0; color: #E8A838; }
+    pre { background: #1A1A2E; color: #F0EDE5; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+    .summary { padding: 1rem; border-radius: 8px; margin-bottom: 2rem; font-weight: 600; }
+    .summary.pass { background: #E8F2E6; color: #7AA874; }
+    .summary.fail { background: #FDEAE8; color: #E05A4A; }
+    .details { margin-top: 0.5rem; font-size: 0.9rem; color: #5A6A8A; }
+    .reason { margin: 0.25rem 0; padding-left: 1rem; border-left: 2px solid #D4C9B8; }
+    .collision-detail { background: #FEF3E0; padding: 0.5rem; border-radius: 4px; margin: 0.5rem 0; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>AOEWS WorkloadAnalyzer Unit Tests</h1>
+  <div id="summary" class="summary">Running tests...</div>
+  <div id="tests"></div>
+
+  <script type="module">
+    // Import the analyzer functions
+    import { analyzeWorkload, calculateRemainingHours, detectDeadlineCollision, determineRiskLevel, getDailyBreakdown, DEFAULT_THRESHOLDS } from '../js/services/WorkloadAnalyzer.js';
+
+    // Test utilities
+    const results = [];
+    const now = new Date('2026-12-01T10:00:00'); // Fixed date for deterministic tests
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatISO(date) {
+      return date.toISOString();
+    }
+
+    function runTest(name, fn) {
+      try {
+        fn();
+        results.push({ name, pass: true });
+        console.log(`✅ ${name}`);
+      } catch (e) {
+        results.push({ name, pass: false, error: e.message });
+        console.error(`❌ ${name}:`, e);
+      }
+    }
+
+    function assertEqual(actual, expected, msg = '') {
+      if (actual !== expected) {
+        throw new Error(`${msg} Expected: ${expected}, Actual: ${actual}`);
+      }
+    }
+
+    function assertClose(actual, expected, tolerance = 0.1, msg = '') {
+      if (Math.abs(actual - expected) > tolerance) {
+        throw new Error(`${msg} Expected ~${expected}, Actual: ${actual}`);
+      }
+    }
+
+    // ============================================================
+    // SCENARIO A: 18h tasks / 12h available = 150% -> HIGH
+    // ============================================================
+    runTest('Scenario A: 150% ratio should be HIGH', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 2)), estimatedHours: 6, actualHours: 0, priority: 'high', status: 'Not Started' },
+        { id: '2', studentId: 's1', courseId: 'c1', title: 'Task 2', dueDate: formatISO(addDays(today, 4)), estimatedHours: 6, actualHours: 0, priority: 'high', status: 'Not Started' },
+        { id: '3', studentId: 's1', courseId: 'c1', title: 'Task 3', dueDate: formatISO(addDays(today, 6)), estimatedHours: 6, actualHours: 0, priority: 'medium', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 12 }
+      ];
+
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+
+      assertEqual(result.riskLevel, 'HIGH', 'Risk level should be HIGH');
+      assertClose(result.workloadRatio, 150, 1, 'Ratio should be ~150%');
+      assertEqual(result.totalTaskHours, 18, 'Total task hours should be 18');
+      assertEqual(result.availableHours, 12, 'Available hours should be 12');
+      assert(result.reasons.some(r => r.includes('150%')), 'Should mention 150% in reasons');
+    });
+
+    // ============================================================
+    // SCENARIO B: 2 deadlines in 48h + ratio 60% -> MODERATE
+    // ============================================================
+    runTest('Scenario B: 2 collisions + 60% ratio should be MODERATE', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 2)), estimatedHours: 5, actualHours: 0, priority: 'high', status: 'Not Started' },
+        { id: '2', studentId: 's1', courseId: 'c1', title: 'Task 2', dueDate: formatISO(addDays(today, 3)), estimatedHours: 5, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 15 }
+      ];
+
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+
+      assertEqual(result.riskLevel, 'MODERATE', 'Risk level should be MODERATE');
+      assertClose(result.workloadRatio, 66.7, 1, 'Ratio should be ~67%');
+      assertEqual(result.collisionCount, 2, 'Should detect 2 collisions in 48h');
+      assert(result.reasons.some(r => r.includes('2 deadline')), 'Should mention 2 deadlines in reasons');
+    });
+
+    // ============================================================
+    // SCENARIO C: 1 deadline + ratio 40% -> LOW
+    // ============================================================
+    runTest('Scenario C: 1 deadline + 40% ratio should be LOW', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 4)), estimatedHours: 6, actualHours: 0, priority: 'medium', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 15 }
+      ];
+
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+
+      assertEqual(result.riskLevel, 'LOW', 'Risk level should be LOW');
+      assertClose(result.workloadRatio, 40, 1, 'Ratio should be ~40%');
+      assertEqual(result.collisionCount, 0, 'Should detect 0 collisions');
+    });
+
+    // ============================================================
+    // SCENARIO D: ratio exactly 100% + collision 1 -> MODERATE (boundary)
+    // ============================================================
+    runTest('Scenario D: 100% ratio + 1 collision should be MODERATE (inclusive upper bound)', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 2)), estimatedHours: 5, actualHours: 0, priority: 'high', status: 'Not Started' },
+        { id: '2', studentId: 's1', courseId: 'c1', title: 'Task 2', dueDate: formatISO(addDays(today, 2)), estimatedHours: 5, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 10 }
+      ];
+
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+
+      assertEqual(result.riskLevel, 'MODERATE', 'Risk level should be MODERATE (100% is inclusive upper bound for MODERATE)');
+      assertClose(result.workloadRatio, 100, 0.1, 'Ratio should be 100%');
+      assertEqual(result.collisionCount, 2, 'Should detect 2 collisions (same day)');
+    });
+
+    // ============================================================
+    // SCENARIO E: no availability but has tasks -> HIGH
+    // ============================================================
+    runTest('Scenario E: No availability + tasks should be HIGH', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 2)), estimatedHours: 5, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = []; // No availability
+
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+
+      assertEqual(result.riskLevel, 'HIGH', 'Risk level should be HIGH when no availability');
+      assertEqual(result.availableHours, 0, 'Available hours should be 0');
+      assert(result.workloadRatio === null || result.workloadRatio > 100, 'Ratio should be infinite or >100');
+      assert(result.reasons.some(r => r.includes('Tidak ada waktu belajar') || r.includes('no study time')), 'Should mention no availability in reasons');
+    });
+
+    // ============================================================
+    // Additional unit tests
+    // ============================================================
+    runTest('calculateRemainingHours: completed task returns 0', () => {
+      const task = { estimatedHours: 5, actualHours: 2, status: 'Completed' };
+      assertEqual(calculateRemainingHours(task), 0);
+    });
+
+    runTest('calculateRemainingHours: not completed returns estimated - actual', () => {
+      const task = { estimatedHours: 5, actualHours: 2, status: 'Not Started' };
+      assertEqual(calculateRemainingHours(task), 3);
+    });
+
+    runTest('calculateRemainingHours: actual > estimated returns 0', () => {
+      const task = { estimatedHours: 3, actualHours: 5, status: 'In Progress' };
+      assertEqual(calculateRemainingHours(task), 0);
+    });
+
+    runTest('detectDeadlineCollision: no collision for single task', () => {
+      const tasks = [
+        { dueDate: formatISO(addDays(today, 2)), status: 'Not Started', estimatedHours: 3, actualHours: 0 }
+      ];
+      const result = detectDeadlineCollision(tasks, 48);
+      assertEqual(result.maxCollisions, 1);
+    });
+
+    runTest('detectDeadlineCollision: 2 tasks within 48h = collision', () => {
+      const tasks = [
+        { dueDate: formatISO(addDays(today, 2)), status: 'Not Started', estimatedHours: 3, actualHours: 0 },
+        { dueDate: formatISO(addDays(today, 3)), status: 'Not Started', estimatedHours: 3, actualHours: 0 }
+      ];
+      const result = detectDeadlineCollision(tasks, 48);
+      assertEqual(result.maxCollisions, 2);
+    });
+
+    runTest('detectDeadlineCollision: tasks >48h apart = no collision', () => {
+      const tasks = [
+        { dueDate: formatISO(addDays(today, 2)), status: 'Not Started', estimatedHours: 3, actualHours: 0 },
+        { dueDate: formatISO(addDays(today, 5)), status: 'Not Started', estimatedHours: 3, actualHours: 0 }
+      ];
+      const result = detectDeadlineCollision(tasks, 48);
+      assertEqual(result.maxCollisions, 1);
+    });
+
+    runTest('determineRiskLevel: ratio > 100 = HIGH', () => {
+      assertEqual(determineRiskLevel(150, 0, DEFAULT_THRESHOLDS), 'HIGH');
+    });
+
+    runTest('determineRiskLevel: ratio 100 = MODERATE', () => {
+      assertEqual(determineRiskLevel(100, 0, DEFAULT_THRESHOLDS), 'MODERATE');
+    });
+
+    runTest('determineRiskLevel: ratio 75 = MODERATE', () => {
+      assertEqual(determineRiskLevel(75, 0, DEFAULT_THRESHOLDS), 'MODERATE');
+    });
+
+    runTest('determineRiskLevel: ratio 74 = LOW', () => {
+      assertEqual(determineRiskLevel(74, 0, DEFAULT_THRESHOLDS), 'LOW');
+    });
+
+    runTest('determineRiskLevel: collision >= 3 = HIGH', () => {
+      assertEqual(determineRiskLevel(50, 3, DEFAULT_THRESHOLDS), 'HIGH');
+    });
+
+    runTest('determineRiskLevel: collision == 2 = MODERATE', () => {
+      assertEqual(determineRiskLevel(50, 2, DEFAULT_THRESHOLDS), 'MODERATE');
+    });
+
+    runTest('determineRiskLevel: collision == 1 + ratio < 75 = LOW', () => {
+      assertEqual(determineRiskLevel(50, 1, DEFAULT_THRESHOLDS), 'LOW');
+    });
+
+    runTest('getDailyBreakdown: returns correct number of days', () => {
+      const tasks = [
+        { studentId: 's1', courseId: 'c1', title: 'Task 1', dueDate: formatISO(addDays(today, 2)), estimatedHours: 3, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 14 }
+      ];
+      const breakdown = getDailyBreakdown(tasks, availability, now, 7);
+      assertEqual(breakdown.length, 7, 'Should return 7 days');
+    });
+
+    runTest('Overdue tasks are included in totalTaskHours', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Overdue Task', dueDate: formatISO(addDays(today, -2)), estimatedHours: 3, actualHours: 0, priority: 'high', status: 'Not Started' },
+        { id: '2', studentId: 's1', courseId: 'c1', title: 'Future Task', dueDate: formatISO(addDays(today, 2)), estimatedHours: 4, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 10 }
+      ];
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+      assertEqual(result.totalTaskHours, 7, 'Should include overdue task (3) + future task (4) = 7');
+      assertEqual(result.overdueTasks.length, 1, 'Should have 1 overdue task');
+    });
+
+    runTest('Completed tasks are excluded from totalTaskHours', () => {
+      const tasks = [
+        { id: '1', studentId: 's1', courseId: 'c1', title: 'Completed Task', dueDate: formatISO(addDays(today, 2)), estimatedHours: 5, actualHours: 5, priority: 'high', status: 'Completed' },
+        { id: '2', studentId: 's1', courseId: 'c1', title: 'Pending Task', dueDate: formatISO(addDays(today, 3)), estimatedHours: 3, actualHours: 0, priority: 'high', status: 'Not Started' }
+      ];
+      const availability = [
+        { studentId: 's1', periodStart: formatISO(today), periodEnd: formatISO(addDays(today, 6)), availableHours: 10 }
+      ];
+      const result = analyzeWorkload({ tasks, availability, now, windowDays: 7 });
+      assertEqual(result.totalTaskHours, 3, 'Completed task should not count (5-5=0), only pending 3');
+    });
+
+    // Render results
+    const container = document.getElementById('tests');
+    const passed = results.filter(r => r.pass).length;
+    const failed = results.filter(r => !r.pass).length;
+
+    document.getElementById('summary').className = `summary ${failed === 0 ? 'pass' : 'fail'}`;
+    document.getElementById('summary').textContent = `Results: ${passed} passed, ${failed} failed out of ${results.length} tests`;
+
+    results.forEach(r => {
+      const div = document.createElement('div');
+      div.className = `test ${r.pass ? 'pass' : 'fail'}`;
+      div.innerHTML = `
+        <div class="test-header">
+          <span class="test-name">${r.name}</span>
+          <span class="badge ${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+        </div>
+        ${r.error ? `<div class="details" style="color: #E05A4A;">${r.error}</div>` : ''}
+      `;
+      container.appendChild(div);
+    });
+  </script>
+</body>
+</html>

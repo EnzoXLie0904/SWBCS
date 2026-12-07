@@ -1,0 +1,558 @@
+/**
+ * AOEWS Store - Repository Pattern
+ * Centralized data access layer for all models
+ * Uses storage.js for persistence
+ */
+
+import {
+  getItem,
+  setItem,
+  removeItem,
+  generateId,
+  deepClone
+} from './storage.js';
+
+// Store keys
+const STORES = {
+  STUDENTS: 'students',
+  COURSES: 'courses',
+  TASKS: 'tasks',
+  AVAILABILITY: 'availability',
+  WORKLOAD_REPORTS: 'workloadReports',
+  REFLECTIONS: 'reflections',
+  SETTINGS: 'settings'
+};
+
+// Default empty data
+const DEFAULTS = {
+  [STORES.STUDENTS]: [],
+  [STORES.COURSES]: [],
+  [STORES.TASKS]: [],
+  [STORES.AVAILABILITY]: [],
+  [STORES.WORKLOAD_REPORTS]: [],
+  [STORES.REFLECTIONS]: [],
+  [STORES.SETTINGS]: {}
+};
+
+/**
+ * Base Repository Class
+ */
+class BaseRepository {
+  constructor(storeKey) {
+    this.storeKey = storeKey;
+    this._cache = null;
+    this._listeners = new Set();
+  }
+
+  /**
+   * Get all items from storage (with caching)
+   */
+  getAll() {
+    if (this._cache === null) {
+      this._cache = getItem(this.storeKey, DEFAULTS[this.storeKey] || []);
+    }
+    return deepClone(this._cache);
+  }
+
+  /**
+   * Get item by ID
+   * @param {string} id - Item ID
+   */
+  getById(id) {
+    const items = this.getAll();
+    return deepClone(items.find(item => item.id === id || item.studentId === id || item.courseId === id || item.taskId === id || item.availabilityId === id || item.reportId === id || item.reflectionId === id)) || null;
+  }
+
+  /**
+   * Find items matching predicate
+   * @param {Function} predicate - Filter function
+   */
+  find(predicate) {
+    const items = this.getAll();
+    return deepClone(items.filter(predicate));
+  }
+
+  /**
+   * Find first item matching predicate
+   * @param {Function} predicate - Filter function
+   */
+  findOne(predicate) {
+    const items = this.getAll();
+    const found = items.find(predicate);
+    return found ? deepClone(found) : null;
+  }
+
+  /**
+   * Create new item
+   * @param {Object} data - Item data (without ID)
+   */
+  create(data) {
+    const items = this.getAll();
+    const newItem = {
+      ...data,
+      id: data.id || generateId(),
+      createdAt: data.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    items.push(newItem);
+    this._save(items);
+    this._notify('create', newItem);
+    return deepClone(newItem);
+  }
+
+  /**
+   * Update existing item
+   * @param {string} id - Item ID
+   * @param {Object} data - Partial data to update
+   */
+  update(id, data) {
+    const items = this.getAll();
+    const index = items.findIndex(item =>
+      item.id === id ||
+      item.studentId === id ||
+      item.courseId === id ||
+      item.taskId === id ||
+      item.availabilityId === id ||
+      item.reportId === id ||
+      item.reflectionId === id
+    );
+
+    if (index === -1) return null;
+
+    const updated = {
+      ...items[index],
+      ...data,
+      updatedAt: new Date().toISOString()
+    };
+    items[index] = updated;
+    this._save(items);
+    this._notify('update', updated);
+    return deepClone(updated);
+  }
+
+  /**
+   * Delete item by ID
+   * @param {string} id - Item ID
+   */
+  delete(id) {
+    const items = this.getAll();
+    const index = items.findIndex(item =>
+      item.id === id ||
+      item.studentId === id ||
+      item.courseId === id ||
+      item.taskId === id ||
+      item.availabilityId === id ||
+      item.reportId === id ||
+      item.reflectionId === id
+    );
+
+    if (index === -1) return false;
+
+    const deleted = items.splice(index, 1)[0];
+    this._save(items);
+    this._notify('delete', deleted);
+    return true;
+  }
+
+  /**
+   * Save items to storage and update cache
+   * @param {Array} items - Items to save
+   */
+  _save(items) {
+    setItem(this.storeKey, items);
+    this._cache = deepClone(items);
+  }
+
+  /**
+   * Invalidate cache (force reload on next getAll)
+   */
+  invalidateCache() {
+    this._cache = null;
+  }
+
+  /**
+   * Subscribe to changes
+   * @param {Function} listener - Callback function
+   * @returns {Function} Unsubscribe function
+   */
+  subscribe(listener) {
+    this._listeners.add(listener);
+    return () => this._listeners.delete(listener);
+  }
+
+  /**
+   * Notify listeners of changes
+   * @param {string} action - Action type (create, update, delete)
+   * @param {Object} item - Affected item
+   */
+  _notify(action, item) {
+    this._listeners.forEach(listener => {
+      try {
+        listener({ action, item, store: this.storeKey });
+      } catch (e) {
+        console.error('[Store] Listener error:', e);
+      }
+    });
+  }
+
+  /**
+   * Count items
+   */
+  count() {
+    return this.getAll().length;
+  }
+
+  /**
+   * Clear all items
+   */
+  clear() {
+    this._save([]);
+    this._notify('clear', null);
+  }
+}
+
+/**
+ * Student Repository
+ */
+class StudentRepository extends BaseRepository {
+  constructor() {
+    super(STORES.STUDENTS);
+  }
+
+  getByEmail(email) {
+    return this.findOne(s => s.email.toLowerCase() === email.toLowerCase());
+  }
+
+  getByStudentId(studentId) {
+    return this.findOne(s => s.studentId === studentId);
+  }
+
+  authenticate(email, passwordHash) {
+    const student = this.getByEmail(email);
+    if (student && student.passwordHash === passwordHash) {
+      return student;
+    }
+    return null;
+  }
+}
+
+/**
+ * Course Repository
+ */
+class CourseRepository extends BaseRepository {
+  constructor() {
+    super(STORES.COURSES);
+  }
+
+  getByStudent(studentId) {
+    return this.find(c => c.studentId === studentId);
+  }
+
+  getByCode(studentId, courseCode) {
+    return this.findOne(c => c.studentId === studentId && c.courseCode === courseCode);
+  }
+
+  hasTasks(courseId, taskRepo) {
+    const tasks = taskRepo.find(t => t.courseId === courseId && t.status !== 'Completed');
+    return tasks.length > 0;
+  }
+}
+
+/**
+ * Task Repository
+ */
+class TaskRepository extends BaseRepository {
+  constructor() {
+    super(STORES.TASKS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(t => t.studentId === studentId);
+  }
+
+  getByCourse(courseId) {
+    return this.find(t => t.courseId === courseId);
+  }
+
+  getPending(studentId) {
+    return this.find(t => t.studentId === studentId && t.status !== 'Completed');
+  }
+
+  getCompleted(studentId) {
+    return this.find(t => t.studentId === studentId && t.status === 'Completed');
+  }
+
+  getOverdue(studentId, now = new Date()) {
+    return this.find(t =>
+      t.studentId === studentId &&
+      t.status !== 'Completed' &&
+      new Date(t.dueDate) < now
+    );
+  }
+
+  getDueInWindow(studentId, windowStart, windowEnd) {
+    return this.find(t => {
+      if (t.studentId !== studentId || t.status === 'Completed') return false;
+      const due = new Date(t.dueDate);
+      return due >= windowStart && due <= windowEnd;
+    });
+  }
+
+  getByStatus(studentId, status) {
+    return this.find(t => t.studentId === studentId && t.status === status);
+  }
+
+  search(studentId, query) {
+    const lowerQuery = query.toLowerCase();
+    return this.find(t =>
+      t.studentId === studentId &&
+      (t.title.toLowerCase().includes(lowerQuery) ||
+        t.description?.toLowerCase().includes(lowerQuery))
+    );
+  }
+
+  filter(studentId, filters) {
+    return this.find(t => {
+      if (t.studentId !== studentId) return false;
+      if (filters.courseId && t.courseId !== filters.courseId) return false;
+      if (filters.status && t.status !== filters.status) return false;
+      if (filters.priority && t.priority !== filters.priority) return false;
+      return true;
+    });
+  }
+
+  sort(tasks, sortBy = 'dueDate', sortOrder = 'asc') {
+    const sorted = [...tasks];
+    sorted.sort((a, b) => {
+      let aVal = a[sortBy];
+      let bVal = b[sortBy];
+
+      if (sortBy === 'dueDate' || sortBy === 'createdAt') {
+        aVal = new Date(aVal).getTime();
+        bVal = new Date(bVal).getTime();
+      }
+
+      if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }
+}
+
+/**
+ * Availability Repository
+ */
+class AvailabilityRepository extends BaseRepository {
+  constructor() {
+    super(STORES.AVAILABILITY);
+  }
+
+  getByStudent(studentId) {
+    return this.find(a => a.studentId === studentId);
+  }
+
+  getOverlapping(studentId, periodStart, periodEnd) {
+    return this.find(a => {
+      if (a.studentId !== studentId) return false;
+      const start = new Date(a.periodStart);
+      const end = new Date(a.periodEnd);
+      const windowStart = new Date(periodStart);
+      const windowEnd = new Date(periodEnd);
+      return start <= windowEnd && end >= windowStart;
+    });
+  }
+
+  getForDate(studentId, date) {
+    const target = new Date(date);
+    target.setHours(0, 0, 0, 0);
+    return this.find(a => {
+      if (a.studentId !== studentId) return false;
+      const start = new Date(a.periodStart);
+      const end = new Date(a.periodEnd);
+      start.setHours(0, 0, 0, 0);
+      end.setHours(0, 0, 0, 0);
+      return start <= target && end >= target;
+    });
+  }
+}
+
+/**
+ * WorkloadReport Repository
+ */
+class WorkloadReportRepository extends BaseRepository {
+  constructor() {
+    super(STORES.WORKLOAD_REPORTS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(r => r.studentId === studentId);
+  }
+
+  getLatest(studentId, limit = 10) {
+    const reports = this.getByStudent(studentId);
+    return reports
+      .sort((a, b) => new Date(b.analysisDate) - new Date(a.analysisDate))
+      .slice(0, limit);
+  }
+
+  getByDateRange(studentId, startDate, endDate) {
+    return this.find(r => {
+      if (r.studentId !== studentId) return false;
+      const date = new Date(r.analysisDate);
+      return date >= startDate && date <= endDate;
+    });
+  }
+}
+
+/**
+ * Reflection Repository
+ */
+class ReflectionRepository extends BaseRepository {
+  constructor() {
+    super(STORES.REFLECTIONS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(r => r.studentId === studentId);
+  }
+
+  getByWeek(studentId, weekStart) {
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    weekEnd.setHours(23, 59, 59, 999);
+    return this.findOne(r => {
+      if (r.studentId !== studentId) return false;
+      const date = new Date(r.weekStart);
+      return date >= weekStart && date <= weekEnd;
+    });
+  }
+
+  getLatest(studentId, limit = 12) {
+    const reflections = this.getByStudent(studentId);
+    return reflections
+      .sort((a, b) => new Date(b.weekStart) - new Date(a.weekStart))
+      .slice(0, limit);
+  }
+}
+
+/**
+ * Settings Repository (singleton per user)
+ */
+class SettingsRepository extends BaseRepository {
+  constructor() {
+    super(STORES.SETTINGS);
+  }
+
+  get() {
+    const settings = this.getAll();
+    return settings[0] || this.getDefaults();
+  }
+
+  getDefaults() {
+    return {
+      analysisWindowDays: 7,
+      thresholds: {
+        ratioModerate: 75,
+        ratioHigh: 100,
+        collisionModerate: 2,
+        collisionHigh: 3,
+        collisionWindowHours: 48
+      },
+      notifications: {
+        deadlineReminder: true,
+        statusChangeAlert: true
+      },
+      theme: 'system',
+      language: 'id'
+    };
+  }
+
+  update(settings) {
+    const current = this.get();
+    const merged = { ...current, ...settings };
+    return this.create(merged); // create will overwrite since we use same ID
+  }
+
+  reset() {
+    return this.create(this.getDefaults());
+  }
+}
+
+// Singleton instances
+export const studentRepo = new StudentRepository();
+export const courseRepo = new CourseRepository();
+export const taskRepo = new TaskRepository();
+export const availabilityRepo = new AvailabilityRepository();
+export const workloadReportRepo = new WorkloadReportRepository();
+export const reflectionRepo = new ReflectionRepository();
+export const settingsRepo = new SettingsRepository();
+
+/**
+ * Initialize all repositories (load cache)
+ */
+export function initStore() {
+  // Pre-load all caches
+  studentRepo.getAll();
+  courseRepo.getAll();
+  taskRepo.getAll();
+  availabilityRepo.getAll();
+  workloadReportRepo.getAll();
+  reflectionRepo.getAll();
+  settingsRepo.getAll();
+
+  console.log('[Store] Initialized all repositories');
+}
+
+/**
+ * Clear all user data (for logout/reset)
+ */
+export function clearAllData() {
+  studentRepo.clear();
+  courseRepo.clear();
+  taskRepo.clear();
+  availabilityRepo.clear();
+  workloadReportRepo.clear();
+  reflectionRepo.clear();
+  settingsRepo.clear();
+  console.log('[Store] All data cleared');
+}
+
+/**
+ * Export all data for backup
+ */
+export function exportAllData() {
+  return {
+    students: studentRepo.getAll(),
+    courses: courseRepo.getAll(),
+    tasks: taskRepo.getAll(),
+    availability: availabilityRepo.getAll(),
+    workloadReports: workloadReportRepo.getAll(),
+    reflections: reflectionRepo.getAll(),
+    settings: settingsRepo.getAll()
+  };
+}
+
+/**
+ * Import data from backup
+ */
+export function importAllData(data) {
+  if (data.students) setItem(STORES.STUDENTS, data.students);
+  if (data.courses) setItem(STORES.COURSES, data.courses);
+  if (data.tasks) setItem(STORES.TASKS, data.tasks);
+  if (data.availability) setItem(STORES.AVAILABILITY, data.availability);
+  if (data.workloadReports) setItem(STORES.WORKLOAD_REPORTS, data.workloadReports);
+  if (data.reflections) setItem(STORES.REFLECTIONS, data.reflections);
+  if (data.settings) setItem(STORES.SETTINGS, data.settings);
+
+  // Invalidate all caches
+  studentRepo.invalidateCache();
+  courseRepo.invalidateCache();
+  taskRepo.invalidateCache();
+  availabilityRepo.invalidateCache();
+  workloadReportRepo.invalidateCache();
+  reflectionRepo.invalidateCache();
+  settingsRepo.invalidateCache();
+
+  console.log('[Store] Data imported, caches invalidated');
+}

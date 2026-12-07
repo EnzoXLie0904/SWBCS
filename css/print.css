@@ -1,0 +1,601 @@
+/* ==========================================================================
+   AOEWS Print Styles
+   Optimized for printing Analysis page and reports
+   ========================================================================== */
+
+@media print {
+  /* Hide non-printable elements */
+  .sidebar,
+  .header,
+  .bottom-nav,
+  .footer,
+  .modal-overlay,
+  .toast-container,
+  .btn,
+  .no-print,
+  .page-actions,
+  .collision-banner .collision-actions,
+  .deadline-actions,
+  .task-actions,
+  .board-add-task,
+  .board-header,
+  .quick-add,
+  .auth-footer,
+  .landing-cta,
+  .feature-card .btn,
+  .step-card .btn,
+  .pillar-card .btn,
+  .analysis-window-selector,
+  .calendar-nav,
+  .calendar-legend,
+  .recommendations-tabs,
+  .reflection-form .btn,
+  .admin-tabs,
+  .threshold-input .btn,
+  .page-empty .btn,
+  .app-sidebar,
+  .app-topbar,
+  .app-footer,
+  .sidebar-overlay,
+  .public-header,
+  .public-footer {
+    display: none !important;
+  }
+
+  /* Reset layout for print */
+  html, body {
+    background: white !important;
+    background-image: none !important;
+    color: #000 !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .main,
+  .app-main,
+  .app-column,
+  .public-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .page-content {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  /* Page breaks */
+  .page {
+    page-break-after: always;
+  }
+
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  .card,
+  .analysis-section,
+  .chart-container,
+  .history-chart,
+  .reflection-trend,
+  .insight-card,
+  .task-row,
+  .board-task,
+  .course-card,
+  .availability-item,
+  .reflection-question,
+  .admin-stat-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Typography adjustments */
+  h1 { font-size: 24pt !important; }
+  h2 { font-size: 20pt !important; }
+  h3 { font-size: 16pt !important; }
+  h4 { font-size: 14pt !important; }
+  p { font-size: 11pt !important; }
+
+  /* Remove shadows and borders for cleaner print */
+  .card,
+  .chart-container,
+  .analysis-section,
+  .history-chart,
+  .reflection-trend,
+  .insight-card,
+  .availability-item,
+  .reflection-question,
+  .admin-stat-card,
+  .stat-card {
+    box-shadow: none !important;
+    border: 1px solid #CCC !important;
+    background: white !important;
+  }
+
+  .card-header,
+  .chart-header,
+  .analysis-section-title {
+    background: #F5F5F5 !important;
+    border-bottom: 1px solid #CCC !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Status colors in print */
+  .status-low,
+  .badge-low,
+  .border-low,
+  .collision-banner:not(.high),
+  .progress-low .progress-bar,
+  .gauge-progress:not(.moderate):not(.high) {
+    color: #2E7D32 !important;
+    border-color: #81C784 !important;
+  }
+
+  .status-moderate,
+  .badge-moderate,
+  .border-moderate,
+  .collision-banner.high,
+  .progress-moderate .progress-bar,
+  .gauge-progress.moderate {
+    color: #F57F17 !important;
+    border-color: #FFB74D !important;
+  }
+
+  .status-high,
+  .badge-high,
+  .border-high,
+  .deadline-item.overdue,
+  .progress-high .progress-bar,
+  .gauge-progress.high {
+    color: #C62828 !important;
+    border-color: #EF9A9A !important;
+  }
+
+  /* Print background colors for status indicators */
+  .bg-low,
+  .badge-low,
+  .card-low .card-header,
+  .alert-low {
+    background: #E8F5E9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-moderate,
+  .badge-moderate,
+  .card-moderate .card-header,
+  .alert-moderate,
+  .collision-banner:not(.high) {
+    background: #FFF8E1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-high,
+  .badge-high,
+  .card-high .card-header,
+  .alert-high,
+  .deadline-item.overdue,
+  .collision-banner.high {
+    background: #FBE9E7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-accent,
+  .accent-light {
+    background: #F5F5F5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Gauge - show as text in print */
+  .gauge {
+    display: none !important;
+  }
+
+  .gauge-print {
+    display: block !important;
+    text-align: center;
+    padding: var(--space-4);
+    border: 1px solid #CCC;
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-4);
+  }
+
+  .gauge-print-value {
+    font-family: var(--font-display);
+    font-size: 32pt;
+    font-weight: bold;
+  }
+
+  .gauge-print-status {
+    font-size: 14pt;
+    font-weight: bold;
+    margin-top: var(--space-2);
+    text-transform: uppercase;
+  }
+
+  /* Charts - hide SVG, show data table instead */
+  .chart-svg {
+    display: none !important;
+  }
+
+  .chart-data-table {
+    display: table !important;
+    width: 100%;
+    margin-top: var(--space-4);
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+
+  .chart-data-table th,
+  .chart-data-table td {
+    border: 1px solid #CCC;
+    padding: 4px 8px;
+    text-align: left;
+  }
+
+  .chart-data-table th {
+    background: #F5F5F5;
+    font-weight: bold;
+  }
+
+  /* Tables */
+  .table {
+    font-size: 10pt;
+  }
+
+  .table th,
+  .table td {
+    padding: 4px 8px !important;
+  }
+
+  .table th {
+    background: #F5F5F5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Task Board - show as list */
+  .task-board {
+    display: block !important;
+  }
+
+  .board-column {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: var(--space-6);
+    background: white !important;
+    border: 1px solid #CCC !important;
+  }
+
+  .board-header {
+    display: flex !important;
+    background: #F5F5F5 !important;
+    border-bottom: 1px solid #CCC !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .board-tasks {
+    display: block !important;
+  }
+
+  .board-task {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: var(--space-2);
+    border: 1px solid #CCC !important;
+    box-shadow: none !important;
+  }
+
+  /* Calendar - simplified */
+  .calendar-grid {
+    border: 1px solid #CCC !important;
+  }
+
+  .calendar-header {
+    background: #F5F5F5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .calendar-day {
+    border: 1px solid #CCC !important;
+    background: white !important;
+  }
+
+  .calendar-day.today {
+    background: #F5F5F5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .calendar-day-indicator {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Heatmap */
+  .heatmap-cell {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Form elements */
+  input, select, textarea {
+    border: 1px solid #CCC !important;
+    background: white !important;
+  }
+
+  /* Links */
+  a {
+    color: #000 !important;
+    text-decoration: underline !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    color: #666;
+  }
+
+  /* Page header/footer for printed pages */
+  @page {
+    margin: 2cm;
+    @top-center {
+      content: "AOEWS - Academic Overload Early Warning System";
+      font-size: 10pt;
+      color: #666;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 10pt;
+      color: #666;
+    }
+    @bottom-right {
+      content: "Generated on " string(date);
+      font-size: 8pt;
+      color: #999;
+    }
+  }
+
+  /* Analysis page specific */
+  .analysis-page-print {
+    padding: 0;
+  }
+
+  .analysis-header-print {
+    text-align: center;
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-4);
+    border-bottom: 2px solid #333;
+  }
+
+  .analysis-header-print h1 {
+    margin-bottom: var(--space-2);
+  }
+
+  .analysis-header-print .subtitle {
+    color: #666;
+    font-size: 12pt;
+  }
+
+  .analysis-meta-print {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-6);
+    margin-top: var(--space-4);
+    font-size: 10pt;
+    color: #666;
+  }
+
+  .analysis-section-print {
+    margin-bottom: var(--space-6);
+    page-break-inside: avoid;
+  }
+
+  .analysis-section-print h2 {
+    border-bottom: 1px solid #CCC;
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .metric-row-print {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-2) 0;
+    border-bottom: 1px dotted #CCC;
+  }
+
+  .metric-label-print {
+    color: #666;
+  }
+
+  .metric-value-print {
+    font-weight: bold;
+    font-family: var(--font-display);
+  }
+
+  .reasons-print {
+    list-style: none;
+    padding: 0;
+  }
+
+  .reasons-print li {
+    padding: var(--space-3);
+    margin-bottom: var(--space-2);
+    border: 1px solid #CCC;
+    border-radius: 4px;
+    background: #FAFAFA;
+  }
+
+  .recommendations-print {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .recommendation-print {
+    padding: var(--space-4);
+    border: 1px solid #CCC;
+    border-radius: 4px;
+    background: #FAFAFA;
+    page-break-inside: avoid;
+  }
+
+  .study-plan-print {
+    margin-top: var(--space-4);
+  }
+
+  .study-plan-day-print {
+    padding: var(--space-3);
+    border: 1px solid #CCC;
+    border-radius: 4px;
+    margin-bottom: var(--space-2);
+    page-break-inside: avoid;
+  }
+
+  .study-plan-date-print {
+    font-weight: bold;
+    margin-bottom: var(--space-2);
+    border-bottom: 1px solid #CCC;
+    padding-bottom: var(--space-2);
+  }
+
+  .study-plan-tasks-print {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .study-plan-task-print {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: 9pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Reflection page */
+  .reflection-question-print {
+    margin-bottom: var(--space-4);
+    page-break-inside: avoid;
+  }
+
+  .reflection-rating-print {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+  }
+
+  .rating-print {
+    flex: 1;
+    text-align: center;
+    padding: var(--space-2);
+    border: 1px solid #CCC;
+    border-radius: 4px;
+  }
+
+  .rating-print.selected {
+    background: #333;
+    color: white;
+    border-color: #333;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .insights-print {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .insight-print {
+    padding: var(--space-3);
+    border-left: 4px solid #333;
+    background: #FAFAFA;
+    border-radius: 0 4px 4px 0;
+    page-break-inside: avoid;
+  }
+
+  /* Hide interactive elements */
+  [data-print-hidden] {
+    display: none !important;
+  }
+
+  /* Show print-only elements */
+  [data-print-only] {
+    display: block !important;
+  }
+
+  /* Ensure proper text contrast */
+  * {
+    text-shadow: none !important;
+    filter: none !important;
+  }
+}
+
+/* Print-only helper classes (visible only in print) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: block !important;
+  }
+
+  .screen-only {
+    display: none !important;
+  }
+}
+
+/* Print-specific elements that are hidden on screen */
+.gauge-print,
+.chart-data-table,
+.analysis-page-print,
+.analysis-header-print,
+.analysis-section-print,
+.metric-row-print,
+.reasons-print,
+.recommendations-print,
+.recommendation-print,
+.study-plan-print,
+.study-plan-day-print,
+.study-plan-date-print,
+.study-plan-tasks-print,
+.study-plan-task-print,
+.reflection-question-print,
+.reflection-rating-print,
+.rating-print,
+.insights-print,
+.insight-print {
+  display: none;
+}
+
+@media print {
+  .gauge-print,
+  .chart-data-table,
+  .analysis-page-print,
+  .analysis-header-print,
+  .analysis-section-print,
+  .metric-row-print,
+  .reasons-print,
+  .recommendations-print,
+  .recommendation-print,
+  .study-plan-print,
+  .study-plan-day-print,
+  .study-plan-date-print,
+  .study-plan-tasks-print,
+  .study-plan-task-print,
+  .reflection-question-print,
+  .reflection-rating-print,
+  .rating-print,
+  .insights-print,
+  .insight-print {
+    display: block;
+  }
+}

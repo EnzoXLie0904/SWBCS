@@ -1,0 +1,105 @@
+/* ==========================================================================
+   AOEWS Shell Layout
+   App shell, sidebar, topbar, and user card styles
+   ========================================================================== */
+
+/* --- App Shell: Sidebar --- */
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.app-sidebar > nav,
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* --- User Card (sb-user) --- */
+.sb-user {
+  flex: none;
+  margin: auto 0.75rem 0.75rem;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.sb-user-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.sb-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-border);
+  font-weight: 600;
+}
+
+.sb-user-info {
+  min-width: 0;
+}
+
+.sb-user-info strong,
+.sb-user-info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-user-info small {
+  color: var(--color-ink-muted);
+}
+
+.sb-icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  cursor: pointer;
+}
+
+.sb-icon-btn:hover {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent);
+}
+
+.sb-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.sb-user-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sb-user-actions .btn {
+  min-width: 0;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
