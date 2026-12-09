@@ -14,7 +14,10 @@ body.sidebar-drawer-open {
 }
 
 /* --- Mobile Sidebar Drawer & Overlay (< 1024px) --- */
-.sidebar-close-btn {
+.topbar-menu { order: -1; }
+  .topbar-logo { order: 0; margin-left: 2px; }
+
+  .sidebar-close-btn {
   display: none;
 }
 
@@ -486,5 +489,80 @@ body.sidebar-drawer-open {
 
   .modal-footer .btn {
     width: 100%;
+  }
+}
+
+
+/* --- Portrait Mode: Perbesar & Perjelas Semua Grafik (Swipe Horizontal) --- */
+@media (max-width: 768px) {
+  .dash-chart-wrapper,
+  #workload-chart,
+  .analysis-page .chart-container,
+  .history-page .chart-container,
+  .reflection-page .chart-container,
+  .chart-wrapper,
+  .chart-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .dash-chart-wrapper svg,
+  #workload-chart svg,
+  .dash-chart-svg,
+  .stacked-bar-chart.chart-svg,
+  .analysis-page .chart-container svg,
+  .history-page .chart-container svg,
+  .chart-wrapper > svg,
+  .chart-container > svg,
+  svg.chart-svg {
+    display: block !important;
+    width: 680px !important;
+    min-width: 680px !important;
+    max-width: none !important;
+    height: auto !important;
+  }
+
+  /* Grafik tren Reflection punya viewBox lebih lebar (1000x260) */
+  .reflection-page .reflection-chart-svg,
+  .reflection-page .chart-container svg {
+    width: 760px !important;
+    min-width: 760px !important;
+    max-width: none !important;
+    height: auto !important;
+  }
+
+  /* Pastikan gauge lingkaran tetap proporsional & terpusat */
+  .rm-svg,
+  .dash-gauge-svg,
+  .analysis-page .gauge-container svg,
+  .risk-gauge-wrapper svg {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 240px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
+
+  /* Scrollbar tipis & rapi di bawah grafik */
+  .dash-chart-wrapper::-webkit-scrollbar,
+  #workload-chart::-webkit-scrollbar,
+  .analysis-page .chart-container::-webkit-scrollbar,
+  .history-page .chart-container::-webkit-scrollbar,
+  .reflection-page .chart-container::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .dash-chart-wrapper::-webkit-scrollbar-thumb,
+  #workload-chart::-webkit-scrollbar-thumb,
+  .analysis-page .chart-container::-webkit-scrollbar-thumb,
+  .history-page .chart-container::-webkit-scrollbar-thumb,
+  .reflection-page .chart-container::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong, rgba(148, 163, 184, 0.35));
+    border-radius: 999px;
   }
 }
