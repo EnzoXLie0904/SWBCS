@@ -20,7 +20,15 @@ const STORES = {
   AVAILABILITY: 'availability',
   WORKLOAD_REPORTS: 'workloadReports',
   REFLECTIONS: 'reflections',
-  SETTINGS: 'settings'
+  SETTINGS: 'settings',
+  GOALS: 'goals',
+  SUPPORT_RESOURCES: 'supportResources',
+  BOOKINGS: 'bookings',
+  SHARES: 'shares',
+  ADVISOR_RECS: 'advisorRecs',
+  PROGRAMS: 'programs',
+  CONTENTS: 'contents',
+  NOTIFICATIONS: 'notifications'
 };
 
 // Default empty data
@@ -31,7 +39,15 @@ const DEFAULTS = {
   [STORES.AVAILABILITY]: [],
   [STORES.WORKLOAD_REPORTS]: [],
   [STORES.REFLECTIONS]: [],
-  [STORES.SETTINGS]: {}
+  [STORES.SETTINGS]: {},
+  [STORES.GOALS]: [],
+  [STORES.SUPPORT_RESOURCES]: [],
+  [STORES.BOOKINGS]: [],
+  [STORES.SHARES]: [],
+  [STORES.ADVISOR_RECS]: [],
+  [STORES.PROGRAMS]: [],
+  [STORES.CONTENTS]: [],
+  [STORES.NOTIFICATIONS]: []
 };
 
 /**
@@ -518,6 +534,141 @@ class SettingsRepository extends BaseRepository {
   }
 }
 
+/**
+ * Goal Repository
+ */
+class GoalRepository extends BaseRepository {
+  constructor() {
+    super(STORES.GOALS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(g => g.studentId === studentId);
+  }
+}
+
+/**
+ * SupportResource Repository
+ */
+class SupportResourceRepository extends BaseRepository {
+  constructor() {
+    super(STORES.SUPPORT_RESOURCES);
+  }
+
+  getActive() {
+    return this.find(r => r.isActive === true);
+  }
+}
+
+/**
+ * Booking Repository
+ */
+class BookingRepository extends BaseRepository {
+  constructor() {
+    super(STORES.BOOKINGS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(b => b.studentId === studentId);
+  }
+
+  getByCounselor(counselorId) {
+    return this.find(b => b.counselorId === counselorId);
+  }
+
+  getByStatus(status) {
+    return this.find(b => b.status === status);
+  }
+}
+
+/**
+ * Share Repository
+ */
+class ShareRepository extends BaseRepository {
+  constructor() {
+    super(STORES.SHARES);
+  }
+
+  getByStudent(studentId) {
+    return this.findOne(s => s.studentId === studentId);
+  }
+
+  upsertForStudent(studentId, config) {
+    const existing = this.getByStudent(studentId);
+    if (existing) {
+      return this.update(existing.id, config);
+    }
+    return this.create({ studentId, ...config });
+  }
+}
+
+/**
+ * AdvisorRec Repository
+ */
+class AdvisorRecRepository extends BaseRepository {
+  constructor() {
+    super(STORES.ADVISOR_RECS);
+  }
+
+  getByStudent(studentId) {
+    return this.find(r => r.studentId === studentId);
+  }
+
+  getByAdvisor(advisorId) {
+    return this.find(r => r.advisorId === advisorId);
+  }
+}
+
+/**
+ * Program Repository
+ */
+class ProgramRepository extends BaseRepository {
+  constructor() {
+    super(STORES.PROGRAMS);
+  }
+
+  getActive() {
+    return this.find(p => p.isActive === true);
+  }
+}
+
+/**
+ * Content Repository
+ */
+class ContentRepository extends BaseRepository {
+  constructor() {
+    super(STORES.CONTENTS);
+  }
+
+  getByType(type) {
+    return this.find(c => c.type === type);
+  }
+}
+
+/**
+ * Notification Repository
+ */
+class NotificationRepository extends BaseRepository {
+  constructor() {
+    super(STORES.NOTIFICATIONS);
+  }
+
+  getByUser(userId) {
+    return this.find(n => n.userId === userId);
+  }
+
+  markRead(id) {
+    return this.update(id, { isRead: true, readAt: new Date().toISOString() });
+  }
+
+  markAllRead(userId) {
+    const notifications = this.getByUser(userId);
+    const unread = notifications.filter(n => !n.isRead);
+    unread.forEach(n => this.update(n.id, { isRead: true, readAt: new Date().toISOString() }));
+    return unread.length;
+  }
+}
+
 // Singleton instances
 export const studentRepo = new StudentRepository();
 export const courseRepo = new CourseRepository();
@@ -526,6 +677,14 @@ export const availabilityRepo = new AvailabilityRepository();
 export const workloadReportRepo = new WorkloadReportRepository();
 export const reflectionRepo = new ReflectionRepository();
 export const settingsRepo = new SettingsRepository();
+export const goalRepo = new GoalRepository();
+export const supportResourceRepo = new SupportResourceRepository();
+export const bookingRepo = new BookingRepository();
+export const shareRepo = new ShareRepository();
+export const advisorRecRepo = new AdvisorRecRepository();
+export const programRepo = new ProgramRepository();
+export const contentRepo = new ContentRepository();
+export const notificationRepo = new NotificationRepository();
 
 /**
  * Initialize all repositories (load cache)
@@ -539,6 +698,14 @@ export function initStore() {
   workloadReportRepo.getAll();
   reflectionRepo.getAll();
   settingsRepo.getAll();
+  goalRepo.getAll();
+  supportResourceRepo.getAll();
+  bookingRepo.getAll();
+  shareRepo.getAll();
+  advisorRecRepo.getAll();
+  programRepo.getAll();
+  contentRepo.getAll();
+  notificationRepo.getAll();
 
   console.log('[Store] Initialized all repositories');
 }
@@ -554,6 +721,14 @@ export function clearAllData() {
   workloadReportRepo.clear();
   reflectionRepo.clear();
   settingsRepo.clear();
+  goalRepo.clear();
+  supportResourceRepo.clear();
+  bookingRepo.clear();
+  shareRepo.clear();
+  advisorRecRepo.clear();
+  programRepo.clear();
+  contentRepo.clear();
+  notificationRepo.clear();
   console.log('[Store] All data cleared');
 }
 
@@ -568,7 +743,15 @@ export function exportAllData() {
     availability: availabilityRepo.getAll(),
     workloadReports: workloadReportRepo.getAll(),
     reflections: reflectionRepo.getAll(),
-    settings: settingsRepo.getAll()
+    settings: settingsRepo.getAll(),
+    goals: goalRepo.getAll(),
+    supportResources: supportResourceRepo.getAll(),
+    bookings: bookingRepo.getAll(),
+    shares: shareRepo.getAll(),
+    advisorRecs: advisorRecRepo.getAll(),
+    programs: programRepo.getAll(),
+    contents: contentRepo.getAll(),
+    notifications: notificationRepo.getAll()
   };
 }
 
@@ -583,6 +766,14 @@ export function importAllData(data) {
   if (data.workloadReports) setItem(STORES.WORKLOAD_REPORTS, data.workloadReports);
   if (data.reflections) setItem(STORES.REFLECTIONS, data.reflections);
   if (data.settings) setItem(STORES.SETTINGS, data.settings);
+  if (data.goals) setItem(STORES.GOALS, data.goals);
+  if (data.supportResources) setItem(STORES.SUPPORT_RESOURCES, data.supportResources);
+  if (data.bookings) setItem(STORES.BOOKINGS, data.bookings);
+  if (data.shares) setItem(STORES.SHARES, data.shares);
+  if (data.advisorRecs) setItem(STORES.ADVISOR_RECS, data.advisorRecs);
+  if (data.programs) setItem(STORES.PROGRAMS, data.programs);
+  if (data.contents) setItem(STORES.CONTENTS, data.contents);
+  if (data.notifications) setItem(STORES.NOTIFICATIONS, data.notifications);
 
   // Invalidate all caches
   studentRepo.invalidateCache();
@@ -592,6 +783,14 @@ export function importAllData(data) {
   workloadReportRepo.invalidateCache();
   reflectionRepo.invalidateCache();
   settingsRepo.invalidateCache();
+  goalRepo.invalidateCache();
+  supportResourceRepo.invalidateCache();
+  bookingRepo.invalidateCache();
+  shareRepo.invalidateCache();
+  advisorRecRepo.invalidateCache();
+  programRepo.invalidateCache();
+  contentRepo.invalidateCache();
+  notificationRepo.invalidateCache();
 
   console.log('[Store] Data imported, caches invalidated');
 }

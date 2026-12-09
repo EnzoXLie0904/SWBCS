@@ -247,7 +247,15 @@ export function exportUserData() {
       availability: getItem('availability'),
       workloadReports: getItem('workloadReports'),
       reflections: getItem('reflections'),
-      settings: getItem('settings')
+      settings: getItem('settings'),
+      goals: getItem('goals'),
+      supportResources: getItem('supportResources'),
+      bookings: getItem('bookings'),
+      shares: getItem('shares'),
+      advisorRecs: getItem('advisorRecs'),
+      programs: getItem('programs'),
+      contents: getItem('contents'),
+      notifications: getItem('notifications')
     };
 
     return data;
@@ -275,7 +283,7 @@ export function importUserData(data) {
       throw new Error('Import data belongs to different user');
     }
 
-    const stores = ['students', 'courses', 'tasks', 'availability', 'workloadReports', 'reflections', 'settings'];
+    const stores = ['students', 'courses', 'tasks', 'availability', 'workloadReports', 'reflections', 'settings', 'goals', 'supportResources', 'bookings', 'shares', 'advisorRecs', 'programs', 'contents', 'notifications'];
 
     stores.forEach(store => {
       if (data[store] !== undefined) {
