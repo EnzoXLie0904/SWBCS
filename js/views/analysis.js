@@ -166,12 +166,15 @@ export async function render(container, route) {
       <!-- Calculation Breakdown -->
       <section class="card" aria-labelledby="breakdown-title">
         <header class="card-header">
-          <h3 id="breakdown-title" class="card-title">${t('calculationBreakdown')}</h3>
+          <div class="an-card-title-row">
+            <h3 id="breakdown-title" class="card-title">${t('calculationBreakdown')}</h3>
+            <button type="button" class="btn btn-secondary btn-sm" data-an-toggle-all="true">${t('expandAll') || 'Expand / Collapse'}</button>
+          </div>
         </header>
         <div class="card-body">
           <div class="breakdown-steps">
             <!-- Step 1: Pending Tasks Table -->
-            <div class="breakdown-step">
+            <div class="breakdown-step is-collapsed">
               <div class="step-header">
                 <span class="step-number">1</span>
                 <div class="step-header-text">
@@ -219,7 +222,7 @@ export async function render(container, route) {
             </div>
 
             <!-- Step 2: Available Study Hours -->
-            <div class="breakdown-step">
+            <div class="breakdown-step is-collapsed">
               <div class="step-header">
                 <span class="step-number">2</span>
                 <div class="step-header-text">
@@ -248,7 +251,7 @@ export async function render(container, route) {
             </div>
 
             <!-- Step 3: Workload Ratio Formula -->
-            <div class="breakdown-step">
+            <div class="breakdown-step is-collapsed">
               <div class="step-header">
                 <span class="step-number">3</span>
                 <div class="step-header-text">
@@ -291,7 +294,7 @@ export async function render(container, route) {
             </div>
 
             <!-- Step 4: Deadline Collision Detection -->
-            <div class="breakdown-step">
+            <div class="breakdown-step is-collapsed">
               <div class="step-header">
                 <span class="step-number">4</span>
                 <div class="step-header-text">
@@ -332,7 +335,7 @@ export async function render(container, route) {
             </div>
 
             <!-- Step 5: Risk Level Determination -->
-            <div class="breakdown-step">
+            <div class="breakdown-step is-collapsed">
               <div class="step-header">
                 <span class="step-number">5</span>
                 <div class="step-header-text">
@@ -394,7 +397,18 @@ export async function render(container, route) {
       <!-- Task Details -->
       <section class="card" aria-labelledby="tasks-detail-title">
         <header class="card-header">
-          <h3 id="tasks-detail-title" class="card-title">${t('taskDetails')}</h3>
+          <div class="an-detail-toolbar">
+            <h3 id="tasks-detail-title" class="card-title">${t('taskDetails')}</h3>
+            <div class="an-detail-controls">
+              <div class="an-risk-pills" role="group">
+                <button type="button" class="an-risk-pill active" data-an-risk-filter="ALL">All</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="HIGH">${t('riskHIGH')}</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="MODERATE">${t('riskMODERATE')}</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="LOW">${t('riskLOW')}</button>
+              </div>
+              <input type="search" class="form-input an-detail-search" data-an-detail-search placeholder="${t('search')}" aria-label="${t('search')}">
+            </div>
+          </div>
         </header>
         <div class="card-body">
           <div class="table-responsive">
