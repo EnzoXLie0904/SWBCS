@@ -223,7 +223,7 @@ export async function render(container) {
       </header>
 
       <section class="adm-stats-grid">
-        <button type="button" class="adm-stat-card ${activeTab === 'bookings' ? 'is-active' : ''}" data-tab="bookings">
+        <button type="button" class="adm-stat-card ${activeTab === 'bookings' && bookingFilter === 'pending_admin' ? 'is-active' : ''}" data-tab="bookings" data-stat-filter="pending_admin">
           <div class="adm-stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #FBBF24;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           </div>
@@ -233,7 +233,7 @@ export async function render(container) {
           </div>
         </button>
 
-        <button type="button" class="adm-stat-card" data-tab="bookings">
+        <button type="button" class="adm-stat-card ${activeTab === 'bookings' && bookingFilter === 'all' ? 'is-active' : ''}" data-tab="bookings" data-stat-filter="all">
           <div class="adm-stat-icon" style="background: rgba(99, 102, 241, 0.14); color: #818CF8;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           </div>
@@ -456,9 +456,18 @@ function bindEvents(container, admin) {
   container.querySelectorAll('[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       const next = btn.dataset.tab;
+      const nextFilter = btn.dataset.statFilter;
+      let changed = false;
       if (next && next !== activeTab) {
         activeTab = next;
         searchQuery = '';
+        changed = true;
+      }
+      if (nextFilter && nextFilter !== bookingFilter) {
+        bookingFilter = nextFilter;
+        changed = true;
+      }
+      if (changed) {
         render(container);
       }
     });
