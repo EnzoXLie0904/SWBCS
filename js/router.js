@@ -6,8 +6,7 @@
  */
 
 import { getSession } from './storage.js';
-import { t } from './i18n.js';
-import { translateDOM } from './i18n.js';
+import { t, translateDOM, getLanguage } from './i18n.js';
 import { escapeHtml } from './ui.js';
 import { getAppVersion } from './app.js';
 
@@ -316,7 +315,7 @@ function buildShell(layoutType) {
               </button>
             </div>
             <div class="sb-user-actions">
-              <button type="button" class="btn btn-sm btn-secondary" data-action="load-sample" title="${t('sampleDataShort')}">${t('sampleDataShort')}</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-action="load-sample" data-i18n="sampleDataShort" title="${t('sampleDataShort')}">${t('sampleDataShort')}</button>
               <button type="button" class="btn btn-sm" data-action="reset-data" title="${t('resetShort')}">${t('resetShort')}</button>
             </div>
           </div>
@@ -643,7 +642,7 @@ function renderDemoRoleSwitcher(container, currentRole) {
   }
 
   const roles = [
-    { value: 'student', label: 'Mahasiswa Demo', fallback: 'Mahasiswa Demo' },
+    { value: 'student', label: getLanguage() === 'en' ? 'Demo Student' : 'Mahasiswa Demo', fallback: getLanguage() === 'en' ? 'Demo Student' : 'Mahasiswa Demo' },
     { value: 'advisor', label: 'Academic Advisor', fallback: 'Academic Advisor' },
     { value: 'counselor', label: 'Counselor', fallback: 'Counselor' },
     { value: 'admin', label: 'Student Support Admin', fallback: 'Student Support Admin' }
@@ -1075,6 +1074,42 @@ export function getRouteParam(name) {
  * Initialize router
  */
 export function initRouter() {
+
+  if (typeof window !== 'undefined' && !window.__swbcsLangListenerBound) {
+    window.__swbcsLangListenerBound = true;
+    window.addEventListener('swbcs:language-changed', async () => {
+      try {
+        translateDOM();
+        updateTopbarPageTitle();
+
+        const isEn = getLanguage() === 'en';
+        const roleLabels = {
+          student: isEn ? 'Demo Student' : 'Mahasiswa Demo',
+          advisor: isEn ? 'Demo Advisor' : 'Dosen Wali Demo',
+          counselor: isEn ? 'Demo Counselor' : 'Konselor Demo',
+          admin: isEn ? 'Demo Admin' : 'Admin Demo'
+        };
+        document.querySelectorAll('[data-action="load-sample"]').forEach(btn => { const lbl = t('sampleDataShort'); btn.textContent = lbl; btn.title = lbl; });
+        document.querySelectorAll('select option').forEach(opt => {
+          if (roleLabels[opt.value] && /demo/i.test(opt.textContent || '')) {
+            opt.textContent = roleLabels[opt.value];
+          }
+        });
+        const activeRoute = getCurrentRoute();
+        if (activeRoute) {
+          const scrollY = window.scrollY;
+          await renderView(activeRoute, null);
+          translateDOM();
+          updateTopbarPageTitle();
+          window.scrollTo(0, scrollY);
+          requestAnimationFrame(() => window.scrollTo(0, scrollY));
+        }
+      } catch (err) {
+        console.error('Language re-render error:', err);
+      }
+    });
+  }
+
   // Handle hash changes
   window.addEventListener('hashchange', handleRouteChange);
 

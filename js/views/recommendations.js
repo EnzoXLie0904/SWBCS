@@ -10,6 +10,13 @@ import { taskRepo, courseRepo, availabilityRepo, settingsRepo } from '../store.j
 import { analyzeWorkload } from '../services/WorkloadAnalyzer.js';
 import { getAllRecommendations, formatStudyPlan, getDashboardSummary } from '../services/RecommendationEngine.js';
 import { addDays, startOfDay, formatDate, formatHours, fmtHours, getDatesInRange, isSameDay } from '../utils/date.js';
+
+function formatLocaleDate(dateInput, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '';
+  const locale = t('navTasks') === 'Tasks' ? 'en-US' : 'id-ID';
+  return d.toLocaleDateString(locale, opts);
+}
 import { showToast } from '../ui.js';
 
 // Module-level state for per-task filter and toggle
@@ -225,7 +232,7 @@ function renderFocusBanner(focusTask, courses, dailyCapacity, allTasks, analysis
             <span class="focus-course-dot"></span>
             ${course?.courseCode || course?.courseName || 'MK'}
           </span>
-          <span class="focus-due-date">${formatDate(new Date(focusTask.dueDate), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <span class="focus-due-date">${formatLocaleDate(new Date(focusTask.dueDate), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           <span class="focus-remaining-hours">${formatHours(remaining)} ${t('remaining')}</span>
         </div>
         <p class="focus-action-advice-inline">${actionAdvice}</p>
@@ -356,7 +363,7 @@ function renderTaskRecCard(rec, index, courses, allTasks, analysis) {
       actionAdvice = t('taskRecStartToday');
       actionClass = 'start-today';
     } else {
-      actionAdvice = `Mulai sebelum ${formatDate(latestStartDate)}`;
+      actionAdvice = `${t('navTasks') === 'Tasks' ? 'Start before' : 'Mulai sebelum'} ${formatLocaleDate(latestStartDate)}`;
       actionClass = 'normal';
     }
   }
@@ -366,7 +373,7 @@ function renderTaskRecCard(rec, index, courses, allTasks, analysis) {
       <div class="task-rec-row1">
         <span class="task-rec-number">#${index}</span>
         <div class="task-rec-title-group">
-          <h4 class="task-rec-title">${rec.title}</h4>
+          <h4 class="task-rec-title task-rec-title-link" data-action="view-tasks" role="link" tabindex="0" title="${rec.title}">${rec.title}</h4>
           <span class="task-rec-course-pill" style="--course-color: ${course?.color || '#3B82F6'}">
             <span class="task-rec-course-dot"></span>
             ${course?.courseCode || course?.courseName || 'MK'}
@@ -374,8 +381,11 @@ function renderTaskRecCard(rec, index, courses, allTasks, analysis) {
         </div>
         <div class="task-rec-meta-right">
           ${progress > 0 ? `
-            <div class="task-rec-progress" title="${t('taskRecProgress')}: ${Math.round(progress)}%">
-              <div class="task-rec-progress-bar" style="width: ${progress}%"></div>
+            <div class="task-rec-progress-wrap" title="${t('taskRecProgress')}: ${Math.round(progress)}%">
+              <div class="task-rec-progress">
+                <div class="task-rec-progress-bar" style="width: ${progress}%"></div>
+              </div>
+              <span class="task-rec-progress-pct">${Math.round(progress)}%</span>
             </div>
           ` : ''}
           <span class="task-rec-urgency-badge ${actionClass}">${getUrgencyLabel(rec, isOverdue, isInCollision, remaining)}</span>
@@ -384,7 +394,7 @@ function renderTaskRecCard(rec, index, courses, allTasks, analysis) {
       <div class="task-rec-row2">
         <span class="task-rec-due-date">
           <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          ${formatDate(new Date(rec.dueDate), { weekday: 'short', day: 'numeric', month: 'short' })}
+          ${formatLocaleDate(new Date(rec.dueDate), { weekday: 'short', day: 'numeric', month: 'short' })}
         </span>
         <span class="task-rec-remaining-hours">${formatHours(remaining)} ${t('remaining')}</span>
       </div>
@@ -470,7 +480,10 @@ function renderUnscheduledCard(unscheduledHours, dailyCapacity, totalTaskHours) 
         <div class="unscheduled-content">
           <div class="unscheduled-hours">${formatHours(unscheduledHours)}</div>
           <p class="unscheduled-desc">${t('exceedsWeeklyCapacity')}</p>
-          <button class="btn btn-primary btn-sm" data-action="view-availability">${t('adjustAvailability')}</button>
+          <div class="rec-unscheduled-actions">
+            <button class="btn btn-primary btn-sm" data-action="view-availability">${t('adjustAvailability')}</button>
+            <a href="#/support" class="btn btn-secondary btn-sm">${t('navSupport')}</a>
+          </div>
         </div>
       </div>
     `;
@@ -542,10 +555,10 @@ function renderLatestStartDatesTable(tasks, courses, now) {
                 startDateClass = 'past-start';
               }
             } else if (isToday) {
-              startDateLabel = formatDate(latestStart) + ` <span class="today-badge">${t('today')}</span>`;
+              startDateLabel = formatLocaleDate(latestStart) + ` <span class="today-badge">${t('today')}</span>`;
               startDateClass = 'today';
             } else {
-              startDateLabel = formatDate(latestStart);
+              startDateLabel = formatLocaleDate(latestStart);
             }
             
             let urgency = 'normal';
@@ -573,7 +586,7 @@ function renderLatestStartDatesTable(tasks, courses, now) {
                     ${course?.courseCode || course?.courseName || 'MK'}
                   </span>
                 </td>
-                <td>${formatDate(dueDate)}</td>
+                <td>${formatLocaleDate(dueDate)}</td>
                 <td class="text-right">${formatHours(remainingHours)}</td>
                 <td class="${startDateClass}">${startDateLabel}</td>
                 <td class="text-center">${daysUntilDue} ${t('days')}</td>
@@ -596,7 +609,7 @@ function addEventListeners(container) {
   });
 
   // Focus banner actions
-  container.querySelector('[data-action="view-tasks"]')?.addEventListener('click', () => navigate('/tasks'));
+  container.addEventListener('click', (e) => { if (e.target.closest('[data-action="view-tasks"]')) navigate('/tasks'); });
   container.querySelector('[data-action="view-availability"]')?.addEventListener('click', () => navigate('/availability'));
   container.querySelector('[data-action="view-calendar"]')?.addEventListener('click', () => navigate('/calendar'));
 
