@@ -12,12 +12,24 @@ import { showToast, escapeHtml } from '../ui.js';
 let recFilter = 'all'; // 'all' | 'unread' | 'acknowledged'
 let autoSeeded = false;
 
-const PRIORITY_STYLES = {
+const TAG_STYLES = {
   high: { bg: 'rgba(239, 68, 68, 0.14)', border: 'rgba(239, 68, 68, 0.35)', text: '#F87171' },
   medium: { bg: 'rgba(245, 158, 11, 0.14)', border: 'rgba(245, 158, 11, 0.35)', text: '#FBBF24' },
   low: { bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.35)', text: '#34D399' },
+  course: { bg: 'rgba(14, 165, 233, 0.14)', border: 'rgba(14, 165, 233, 0.35)', text: '#38BDF8' },
+  support: { bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.35)', text: '#34D399' },
+  program: { bg: 'rgba(139, 92, 246, 0.14)', border: 'rgba(139, 92, 246, 0.35)', text: '#A78BFA' },
   default: { bg: 'rgba(99, 102, 241, 0.14)', border: 'rgba(99, 102, 241, 0.35)', text: '#818CF8' }
 };
+
+function getTagStyle(value) {
+  const key = (value || '').toLowerCase();
+  if (TAG_STYLES[key]) return TAG_STYLES[key];
+  if (key.includes('course') || key.includes('kuliah') || key.includes('akadem')) return TAG_STYLES.course;
+  if (key.includes('support') || key.includes('layanan') || key.includes('karier') || key.includes('career')) return TAG_STYLES.support;
+  if (key.includes('program') || key.includes('kompetensi')) return TAG_STYLES.program;
+  return TAG_STYLES.default;
+}
 
 function getShareRecord(studentId) {
   const byStudent = typeof shareRepo.getByStudent === 'function'
@@ -60,7 +72,28 @@ function formatDateDisplay(dateStr) {
   if (!dateStr) return '-';
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  const isEnglish = t('navTasks') === 'Tasks';
+  return d.toLocaleDateString(isEnglish ? 'en-US' : 'id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+function extractRecBody(rec) {
+  const candidates = [
+    rec.description,
+    rec.message,
+    rec.detail,
+    rec.details,
+    rec.content,
+    rec.recommendation,
+    rec.notes,
+    rec.reason,
+    rec.summary
+  ];
+  const found = candidates.find(v => typeof v === 'string' && v.trim().length > 0);
+  return found ? found.trim() : '';
 }
 
 export async function render(container) {
@@ -114,65 +147,73 @@ export async function render(container) {
       .advisor-subtitle { margin: 0; font-size: 0.875rem; color: var(--color-ink-muted); }
 
       .advisor-chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; }
-      .advisor-chip-avatar { width: 34px; height: 34px; border-radius: 999px; background: rgba(99, 102, 241, 0.16); color: #818CF8; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .advisor-chip-avatar { width: 36px; height: 36px; border-radius: 999px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.3); color: #818CF8; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
       .advisor-chip-info { display: flex; flex-direction: column; gap: 2px; }
-      .advisor-chip-name { font-size: 0.85rem; font-weight: 600; color: var(--color-ink); }
-      .advisor-chip-status { font-size: 0.7rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+      .advisor-chip-name { font-size: 0.88rem; font-weight: 600; color: var(--color-ink); }
+      .advisor-chip-status { font-size: 0.72rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
       .advisor-status-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
 
       .advisor-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
       @media (max-width: 768px) { .advisor-stats-grid { grid-template-columns: 1fr; } }
-      .advisor-stat-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+      .advisor-stat-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s, box-shadow 0.2s; }
+      .advisor-stat-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-sm); }
       .advisor-stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
       .advisor-stat-icon svg { width: 20px; height: 20px; }
       .advisor-stat-content { display: flex; flex-direction: column; gap: 2px; }
       .advisor-stat-label { font-size: 0.7rem; color: var(--color-ink-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
       .advisor-stat-value { font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono); color: var(--color-ink); line-height: 1.15; }
 
-      .advisor-layout { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+      .advisor-layout { display: grid; grid-template-columns: minmax(310px, 410px) minmax(0, 1fr); gap: 20px; align-items: start; }
       @media (max-width: 960px) { .advisor-layout { grid-template-columns: 1fr; } }
 
       .advisor-panel { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-      .advisor-panel-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+      .advisor-panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
       .advisor-panel-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; color: var(--color-ink); }
       .advisor-panel-desc { margin: 0; font-size: 0.82rem; color: var(--color-ink-muted); line-height: 1.5; }
 
       .share-list { display: flex; flex-direction: column; gap: 10px; }
-      .share-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 10px; cursor: pointer; transition: border-color 0.15s; }
+      .share-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
       .share-item:hover { border-color: var(--color-border-strong); }
+      .share-item.is-enabled { border-color: rgba(16, 185, 129, 0.32); }
       .share-item-text { display: flex; flex-direction: column; gap: 3px; }
       .share-item-title { font-size: 0.88rem; font-weight: 600; color: var(--color-ink); }
       .share-item-desc { font-size: 0.78rem; color: var(--color-ink-muted); line-height: 1.4; }
 
-      .advisor-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+      /* Explicit high-contrast switch for both Dark and Light mode */
+      .advisor-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
       .advisor-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-      .advisor-switch-track { position: absolute; inset: 0; background: var(--color-border-strong, #475569); border-radius: 999px; transition: background-color 0.2s; }
-      .advisor-switch-track::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 999px; transition: transform 0.2s; }
-      .advisor-switch input:checked + .advisor-switch-track { background: var(--color-accent, #6366F1); }
-      .advisor-switch input:checked + .advisor-switch-track::before { transform: translateX(18px); }
-      .advisor-switch input:focus-visible + .advisor-switch-track { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35); }
+      .advisor-switch-track { position: absolute; inset: 0; background-color: #3B4258; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; transition: background-color 0.2s, border-color 0.2s; }
+      .advisor-switch-track::before { content: ''; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; background-color: #FFFFFF; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.2s; }
+      .advisor-switch input:checked + .advisor-switch-track { background-color: #10B981; border-color: #10B981; }
+      .advisor-switch input:checked + .advisor-switch-track::before { transform: translateX(20px); }
+      .advisor-switch input:focus-visible + .advisor-switch-track { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32); }
+      [data-theme="light"] .advisor-switch-track { background-color: #CBD5E1; border-color: #94A3B8; }
 
-      .advisor-panel-footer { display: flex; justify-content: flex-end; padding-top: 4px; }
+      .advisor-panel-footer { display: flex; justify-content: flex-end; padding-top: 6px; }
+      .advisor-save-btn { display: inline-flex; align-items: center; gap: 8px; }
 
-      .rec-filters { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 10px; }
-      .rec-filter-btn { padding: 6px 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--color-ink-muted); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+      .rec-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 10px; }
+      .rec-filter-btn { padding: 6px 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--color-ink-muted); font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
       .rec-filter-btn:hover { color: var(--color-ink); }
       .rec-filter-btn.active { background: rgba(99, 102, 241, 0.16); border-color: rgba(99, 102, 241, 0.35); color: var(--color-ink); font-weight: 600; }
 
       .rec-list { display: flex; flex-direction: column; gap: 12px; }
-      .rec-card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s; }
-      .rec-card.is-unread { border-left: 3px solid var(--color-accent, #6366F1); }
+      .rec-card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.15s, box-shadow 0.15s; }
+      .rec-card:hover { border-color: var(--color-border-strong); }
+      .rec-card.is-unread { border-left: 3px solid #6366F1; }
       .rec-card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
       .rec-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
       .rec-pill { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
       .rec-date { font-size: 0.75rem; color: var(--color-ink-muted); }
-      .rec-title { margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--color-ink); }
+      .rec-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--color-ink); line-height: 1.35; }
       .rec-body { margin: 0; font-size: 0.85rem; color: var(--color-ink-muted); line-height: 1.55; white-space: pre-line; }
-      .rec-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid var(--color-border); }
-      .rec-author { font-size: 0.78rem; color: var(--color-ink-muted); font-weight: 500; }
+      .rec-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+      .rec-author { font-size: 0.78rem; color: var(--color-ink-muted); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+      .rec-author svg { width: 14px; height: 14px; opacity: 0.75; }
+      .rec-read-btn { display: inline-flex; align-items: center; gap: 6px; }
 
       .advisor-empty { text-align: center; padding: 48px 20px; color: var(--color-ink-muted); border: 1px dashed var(--color-border); border-radius: 12px; }
-      .advisor-empty-icon { width: 52px; height: 52px; margin: 0 auto 12px; opacity: 0.45; color: var(--color-accent); display: block; }
+      .advisor-empty-icon { width: 52px; height: 52px; margin: 0 auto 12px; opacity: 0.45; color: #818CF8; display: block; }
       .advisor-empty p { margin: 0; font-size: 0.92rem; font-weight: 500; color: var(--color-ink); }
     </style>
 
@@ -235,7 +276,7 @@ export async function render(container) {
 
           <form id="advisor-share-form" class="share-list">
             ${toggleItems.map(item => `
-              <label class="share-item">
+              <label class="share-item ${item.checked ? 'is-enabled' : ''}">
                 <span class="share-item-text">
                   <span class="share-item-title">${item.label}</span>
                   <span class="share-item-desc">${item.desc}</span>
@@ -248,16 +289,17 @@ export async function render(container) {
             `).join('')}
 
             <div class="advisor-panel-footer">
-              <button type="submit" class="btn btn-primary">${t('saveSharingBtn')}</button>
+              <button type="submit" class="btn btn-primary advisor-save-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ${t('saveSharingBtn')}
+              </button>
             </div>
           </form>
         </section>
 
         <section class="advisor-panel" aria-labelledby="advisor-recs-title">
           <div class="advisor-panel-header">
-            <div>
-              <h2 id="advisor-recs-title" class="advisor-panel-title">${t('advisorRecSectionTitle')}</h2>
-            </div>
+            <h2 id="advisor-recs-title" class="advisor-panel-title" style="margin: 0;">${t('advisorRecSectionTitle')}</h2>
             <div class="rec-filters" role="group">
               <button type="button" class="rec-filter-btn ${recFilter === 'all' ? 'active' : ''}" data-rec-filter="all">${t('advisorFilterAll')} (${allRecs.length})</button>
               <button type="button" class="rec-filter-btn ${recFilter === 'unread' ? 'active' : ''}" data-rec-filter="unread">${t('advisorFilterUnread')} (${unreadCount})</button>
@@ -268,10 +310,10 @@ export async function render(container) {
           <div class="rec-list">
             ${filteredRecs.length > 0 ? filteredRecs.map(rec => {
               const ack = isRecAcknowledged(rec);
-              const priorityKey = (rec.priority || '').toLowerCase();
-              const pStyle = PRIORITY_STYLES[priorityKey] || PRIORITY_STYLES.default;
-              const title = rec.title || rec.subject || rec.category || t('advisorRecSectionTitle');
-              const message = rec.message || rec.content || rec.recommendation || rec.notes || '-';
+              const tagLabel = rec.category || rec.type || '';
+              const tagStyle = getTagStyle(tagLabel || rec.priority);
+              const title = rec.title || rec.subject || t('advisorRecSectionTitle');
+              const body = extractRecBody(rec);
               const author = rec.advisorName || advisorName;
               return `
                 <article class="rec-card ${ack ? '' : 'is-unread'}">
@@ -280,19 +322,23 @@ export async function render(container) {
                       <span class="rec-pill" style="background: ${ack ? 'rgba(16, 185, 129, 0.14)' : 'rgba(99, 102, 241, 0.16)'}; border-color: ${ack ? 'rgba(16, 185, 129, 0.32)' : 'rgba(99, 102, 241, 0.35)'}; color: ${ack ? '#34D399' : '#818CF8'};">
                         ${ack ? t('acknowledgedBadge') : t('unreadBadge')}
                       </span>
-                      ${rec.category ? `
-                        <span class="rec-pill" style="background: ${pStyle.bg}; border-color: ${pStyle.border}; color: ${pStyle.text};">
-                          ${escapeHtml(rec.category)}
+                      ${tagLabel ? `
+                        <span class="rec-pill" style="background: ${tagStyle.bg}; border-color: ${tagStyle.border}; color: ${tagStyle.text};">
+                          ${escapeHtml(tagLabel)}
                         </span>` : ''}
                     </div>
                     <span class="rec-date">${formatDateDisplay(rec.createdAt || rec.updatedAt)}</span>
                   </div>
                   <h3 class="rec-title">${escapeHtml(title)}</h3>
-                  <p class="rec-body">${escapeHtml(message)}</p>
+                  ${body ? `<p class="rec-body">${escapeHtml(body)}</p>` : ''}
                   <div class="rec-footer">
-                    <span class="rec-author">${escapeHtml(author)}</span>
+                    <span class="rec-author">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                      ${escapeHtml(author)}
+                    </span>
                     ${!ack ? `
-                      <button type="button" class="btn btn-secondary btn-sm" data-action="mark-read" data-rec-id="${escapeHtml(rec.id)}">
+                      <button type="button" class="btn btn-secondary btn-sm rec-read-btn" data-action="mark-read" data-rec-id="${escapeHtml(rec.id)}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         ${t('markAsReadBtn')}
                       </button>` : ''}
                   </div>
@@ -320,6 +366,12 @@ export function init() {
 function bindEvents(container, studentId, user, shareRecord) {
   const form = container.querySelector('#advisor-share-form');
   if (form) {
+    form.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.share-item')?.classList.toggle('is-enabled', cb.checked);
+      });
+    });
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const nextPerms = {
