@@ -806,13 +806,7 @@ function addEventListeners(container, studentId, thisWeekReflection, formAnswers
 
   // View Support Directory button
   container.querySelector('[data-action="view-support-directory"]')?.addEventListener('click', () => {
-    if (location.hash === '#/support') {
-      // If already on support route (Tahap 4), navigate
-      window.location.reload();
-    } else {
-      // Show toast info for now (route will be added in Tahap 4)
-      showToast('info', t('info'), t('supportDirectoryComingSoon') || 'Direktori layanan dukungan akan segera tersedia (Tahap 4)');
-    }
+    navigate('/support');
   });
 }
 
