@@ -7,7 +7,7 @@
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { getSession } from '../storage.js';
-import { taskRepo, courseRepo, availabilityRepo, settingsRepo, workloadReportRepo } from '../store.js';
+import { taskRepo, courseRepo, availabilityRepo, settingsRepo, workloadReportRepo, goalRepo, bookingRepo, advisorRecRepo } from '../store.js';
 import { analyzeWorkload } from '../services/WorkloadAnalyzer.js';
 import { getRecommendations, getGeneralRecommendation } from '../services/RecommendationEngine.js';
 import { addDays, startOfDay, endOfDay, formatDate, formatTime, isOverdue, isDueSoon } from '../utils/date.js';
@@ -17,7 +17,7 @@ import { showToast, showModal, confirmDialog } from '../ui.js';
 let refreshInterval = null;
 
 // Helper: format hours with locale (integer without decimals, otherwise one decimal, locale comma)
-function formatHours(n, locale = 'id-ID') {
+function formatHours(n, locale = (t('navTasks') === 'Tasks' ? 'en-US' : 'id-ID')) {
   const num = Number(n);
   if (!Number.isFinite(num)) return '0';
   if (Number.isInteger(num)) return new Intl.NumberFormat(locale).format(num);
@@ -227,9 +227,10 @@ export async function render(container, route) {
     const desc = topRecommendation.description || '';
     // Split by common separators and take first 3 meaningful parts
     const steps = desc
-      .split(/[.,;]/)
+      .split(/[.;]|,\s+(?=[a-zA-Z])/)
       .map(s => s.trim())
-      .filter(s => s.length > 10)
+      .filter(s => s.length > 12)
+      .map(s => s.charAt(0).toUpperCase() + s.slice(1))
       .slice(0, 3);
 
     if (steps.length > 0) {
@@ -254,7 +255,7 @@ export async function render(container, route) {
       <header class="dash-page-header dash-reveal" role="banner">
         <div class="dash-page-header-content">
           <div class="dash-page-header-greeting">
-            <span class="dash-greeting" data-i18n="hello">Halo</span>,
+            <span class="dash-greeting" data-i18n="hello">${t('hello')}</span>,
             <span class="dash-user-name" data-user-name></span>
           </div>
           <time class="dash-page-date" datetime="${formatDate(now)}" aria-live="polite"></time>
@@ -313,6 +314,70 @@ export async function render(container, route) {
           </article>
         </div>
       </section>
+
+      <!-- SWBCS OVERVIEW STRIP -->
+      ${(() => {
+        const activeFunds = tasks.filter(item => item.status !== 'Completed').reduce((sum, item) => sum + (Number(item.fundsNeeded) || 0), 0);
+        const fundsText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(activeFunds);
+
+        const allGoals = (typeof goalRepo.getByStudent === 'function' ? goalRepo.getByStudent(studentId) : []).length > 0
+          ? goalRepo.getByStudent(studentId) : goalRepo.getAll();
+        const avgGoalProg = allGoals.length > 0
+          ? Math.round(allGoals.reduce((s, g) => s + Number(g.currentProgress ?? g.progress ?? 0), 0) / allGoals.length)
+          : 0;
+
+        const allBookings = (typeof bookingRepo.getByStudent === 'function' ? bookingRepo.getByStudent(studentId) : []).length > 0
+          ? bookingRepo.getByStudent(studentId) : bookingRepo.getAll();
+        const activeBookings = allBookings.filter(b => b.status !== 'completed').length;
+
+        const allAdvRecs = (typeof advisorRecRepo.getByStudent === 'function' ? advisorRecRepo.getByStudent(studentId) : []).length > 0
+          ? advisorRecRepo.getByStudent(studentId) : advisorRecRepo.getAll();
+        const unreadAdvRecs = allAdvRecs.filter(r => r.isRead !== true && !['acknowledged', 'read', 'completed'].includes(r.status)).length;
+
+        return `
+          <section class="dash-swbcs-strip dash-reveal" aria-label="SWBCS Overview">
+            <a href="#/tasks" class="dash-swbcs-card">
+              <span class="dash-swbcs-icon" style="background: rgba(16, 185, 129, 0.14); color: #34D399;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+              </span>
+              <div class="dash-swbcs-info">
+                <span class="dash-swbcs-label">${t('totalActiveFunds')}</span>
+                <span class="dash-swbcs-value">${fundsText}</span>
+              </div>
+            </a>
+
+            <a href="#/goals" class="dash-swbcs-card">
+              <span class="dash-swbcs-icon" style="background: rgba(99, 102, 241, 0.14); color: #818CF8;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+              </span>
+              <div class="dash-swbcs-info">
+                <span class="dash-swbcs-label">${t('navGoals')}</span>
+                <span class="dash-swbcs-value">${allGoals.length} <small>(${avgGoalProg}%)</small></span>
+              </div>
+            </a>
+
+            <a href="#/support" class="dash-swbcs-card">
+              <span class="dash-swbcs-icon" style="background: rgba(14, 165, 233, 0.14); color: #38BDF8;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </span>
+              <div class="dash-swbcs-info">
+                <span class="dash-swbcs-label">${t('tabMyBookings')}</span>
+                <span class="dash-swbcs-value">${activeBookings} <small>/ ${allBookings.length}</small></span>
+              </div>
+            </a>
+
+            <a href="#/advisor-connect" class="dash-swbcs-card ${unreadAdvRecs > 0 ? 'has-alert' : ''}">
+              <span class="dash-swbcs-icon" style="background: rgba(245, 158, 11, 0.14); color: #FBBF24;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+              </span>
+              <div class="dash-swbcs-info">
+                <span class="dash-swbcs-label">${t('advisorRecSectionTitle')}</span>
+                <span class="dash-swbcs-value">${allAdvRecs.length}${unreadAdvRecs > 0 ? ` <span class="dash-swbcs-badge">${unreadAdvRecs} ${t('unreadBadge')}</span>` : ''}</span>
+              </div>
+            </a>
+          </section>
+        `;
+      })()}
 
       <!-- CHART -->
       <section class="dash-chart-card dash-reveal" aria-labelledby="chart-title">
@@ -437,13 +502,6 @@ export async function render(container, route) {
           </form>
         </article>
       </section>
-
-      <!-- FOOTER DISCLAIMER -->
-      <footer class="dash-footer" role="contentinfo">
-        <p class="dash-footer-disclaimer">${t('disclaimerShort')}</p>
-        <a href="#/about" class="dash-footer-link" data-nav="/about">${t('penafian')}</a>
-        <p class="dash-footer-version">${t('version')}: 1.0.0</p>
-      </footer>
     </div>
   `;
 
@@ -455,7 +513,7 @@ export async function render(container, route) {
 
     const dateEl = container.querySelector('.dash-page-date');
     if (dateEl) {
-      dateEl.textContent = formatDate(now, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      dateEl.textContent = now.toLocaleDateString(t('navTasks') === 'Tasks' ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       dateEl.setAttribute('datetime', formatDate(now));
     }
   }
@@ -527,24 +585,15 @@ function addEventListeners(container, studentId, tasks, courses, availability, s
   const chartWindow = container.querySelector('#chart-window');
   if (chartWindow) {
     chartWindow.addEventListener('change', async (e) => {
-      const newWindowDays = parseInt(e.target.value);
+      const newWindowDays = parseInt(e.target.value, 10);
       settingsRepo.update({ analysisWindowDays: newWindowDays });
 
-      // Re-render chart
-      const chartContainer = container.querySelector('#workload-chart');
-      if (chartContainer) {
-        const { renderBarChart } = await import('../charts.js');
-        renderBarChart('workload-chart', {
-          tasks: tasks.filter(t => t.status !== 'Completed'),
-          availability,
-          windowDays: newWindowDays,
-          now: new Date()
-        });
-      }
+      const scrollY = window.scrollY;
+      await render(container);
+      window.scrollTo(0, scrollY);
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
 
-      // Reload page to update gauge and stats
       showToast('info', t('info'), t('windowChanged'));
-      setTimeout(() => window.location.reload(), 500);
     });
   }
 
