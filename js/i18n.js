@@ -5,6 +5,8 @@
 
 const translations = {
   id: {
+    analysisRules: 'Aturan: Rasio > 100% atau tabrakan ≥ 3 = Tinggi; Rasio 75-100% atau tabrakan = 2 = Sedang; Lainnya = Rendah',
+    rulesNote: 'Aturan desain awal, bukan standar ilmiah atau ambang batas kesehatan.',
     // App
     appName: 'SWBCS',
     appTagline: 'Sistem Dukungan Kesejahteraan Kompetensi Perilaku Mahasiswa (SWBCS)',
@@ -1278,6 +1280,13 @@ const translations = {
   },
 
   en: {
+    analysisAsOf: 'Analysis as of {date}',
+    step1Summary: 'Total task hours: {total} hrs',
+    step2Summary: 'Total available hours: {total} hrs',
+    step3SummaryRatio: 'Workload ratio: {ratio}%',
+    maxCollisionsInWindow: 'Maximum collisions within {hours} hours',
+    step4Summary: 'Collisions detected: {count}',
+    step5Summary: 'Risk level: {level}',
     // App
     appName: 'SWBCS',
     appTagline: 'Student Well-being Behavioral Competency Support System (SWBCS)',

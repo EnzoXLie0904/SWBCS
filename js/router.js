@@ -103,7 +103,7 @@ const ROUTES = {
   '/support': { view: 'support', auth: true },
   '/advisor-connect': { view: 'advisor-connect', auth: true },
 
-  // Role-specific portal routes (use role-portal view)
+  // Role-specific portal routes (advisor-portal, counselor-portal, admin-portal)
   '/advisor': { view: 'advisor-portal', auth: true, role: 'advisor', title: 'Portal Academic Advisor' },
   '/counselor': { view: 'counselor-portal', auth: true, role: 'counselor', title: 'Portal Counselor' },
   '/admin': { view: 'admin-portal', auth: true, role: 'admin', title: 'Portal Student Support Admin' },

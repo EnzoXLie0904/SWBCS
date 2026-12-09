@@ -53,7 +53,7 @@ function scanForKeys(dir) {
         const content = fs.readFileSync(full, 'utf-8');
         // Match t('key') or t("key") where key is alphanumeric + dots/underscores
         // Exclude false positives like import paths, CSS selectors
-        const regex = /t\(['"]([a-zA-Z][a-zA-Z0-9_.]*)['"]\)/g;
+        const regex = /(?<![.\w$])t\(['"]([a-zA-Z][a-zA-Z0-9_.]*)['"]\)/g;
         let m;
         while ((m = regex.exec(content)) !== null) {
           const key = m[1];
