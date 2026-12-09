@@ -100,6 +100,7 @@ const ROUTES = {
   '/reflection': { view: 'reflection', auth: true },
   '/goals': { view: 'goals', auth: true },
   '/support': { view: 'support', auth: true },
+  '/advisor-connect': { view: 'advisor-connect', auth: true },
 
   // Role-specific portal routes (use role-portal view)
   '/advisor': { view: 'role-portal', auth: true, role: 'advisor', title: 'Portal Academic Advisor' },
@@ -595,7 +596,8 @@ function buildSidebarNav(authNav, role) {
       { path: '/history', icon: 'history', label: 'navHistory', fallback: 'Riwayat' },
       { path: '/reflection', icon: 'reflection', label: 'navReflection', fallback: 'Refleksi Mingguan' },
       { path: '/goals', icon: 'target', label: 'navGoals', fallback: 'Target Diri' },
-      { path: '/support', icon: 'help', label: 'navSupport', fallback: 'Layanan & Booking' }
+      { path: '/support', icon: 'help', label: 'navSupport', fallback: 'Layanan & Booking' },
+      { path: '/advisor-connect', icon: 'users', label: 'navAdvisorConnect', fallback: 'Academic Advisor' }
     ],
     advisor: [
       { path: '/advisor', icon: 'users', label: 'navAdvisorPortal', fallback: 'Portal Advisor' }
@@ -730,6 +732,7 @@ export function updateTopbarPageTitle() {
     '/reflection': { key: 'navReflection', icon: 'reflection' },
     '/goals': { key: 'navGoals', icon: 'target' },
     '/support': { key: 'navSupport', icon: 'help' },
+    '/advisor-connect': { key: 'navAdvisorConnect', icon: 'users' },
     '/advisor': { key: 'navAdvisorPortal', icon: 'users' },
     '/counselor': { key: 'navCounselorPortal', icon: 'calendar' },
     '/admin': { key: 'navAdminPortal', icon: 'admin' },
