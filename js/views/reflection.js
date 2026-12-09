@@ -11,6 +11,38 @@ import { startOfDay, addDays, formatDate, getWeekStart, getWeekEnd, formatDateTi
 import { showToast, showModal, confirmDialog } from '../ui.js';
 import { renderLineChart } from '../charts.js';
 
+let reflectionHistoryShowAll = false;
+
+function formatReflectionDate(dateInput, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '';
+  const locale = t('navTasks') === 'Tasks' ? 'en-GB' : 'id-ID';
+  return d.toLocaleDateString(locale, opts);
+}
+
+function formatReflectionNote(note) {
+  const raw = String(note || '').trim();
+  if (!raw) return '';
+  const isEn = t('navTasks') === 'Tasks';
+  if (!isEn) return raw;
+
+  const exactMap = new Map([
+    ['Minggu ini cukup padat tapi masih terkendali dengan baik.', 'This week was fairly busy, yet still well under control.'],
+    ['Tugas cukup banyak, perlu fokus lebih pada estimasi waktu.', 'Quite a heavy task load—need to focus more on realistic time estimates.'],
+    ['Minggu lalu cukup produktif, tapi estimasi tugas CS101 terlalu optimis.', 'Last week was fairly productive, though time estimates for CS101 tasks were too optimistic.'],
+    ['Banyak tugas terlewat karena kurang perencanaan. Perlu atur jadwal belajar lebih realistis.', 'Several tasks slipped due to insufficient planning. Need to set a more realistic study schedule.'],
+    ['Minggu yang sangat baik! Semua tugas selesai tepat waktu, estimasi akurat.', 'A great week! All tasks were completed on time with accurate estimates.']
+  ]);
+  if (exactMap.has(raw)) return exactMap.get(raw);
+
+  return raw
+    .replace(/^Minggu ini cukup padat tapi masih terkendali dengan baik.?/i, 'This week was fairly busy, yet still well under control.')
+    .replace(/^Tugas cukup banyak, perlu fokus lebih pada estimasi waktu.?/i, 'Quite a heavy task load—need to focus more on realistic time estimates.')
+    .replace(/^Minggu lalu cukup produktif, tapi estimasi tugas ([A-Z0-9]+) terlalu optimis.?/i, 'Last week was fairly productive, though time estimates for $1 tasks were too optimistic.')
+    .replace(/^Banyak tugas terlewat karena kurang perencanaan. Perlu atur jadwal belajar lebih realistis.?/i, 'Several tasks slipped due to insufficient planning. Need to set a more realistic study schedule.')
+    .replace(/^Minggu yang sangat baik! Semua tugas selesai tepat waktu, estimasi akurat.?/i, 'A great week! All tasks were completed on time with accurate estimates.');
+}
+
 const QUESTIONS = [
   { id: 'q1', key: 'q1', label: 'reflectionQ1', desc: 'reflectionQ1Desc', aspect: 'reflectionAspect1', short: 'reflectionAspect1Short' },
   { id: 'q2', key: 'q2', label: 'reflectionQ2', desc: 'reflectionQ2Desc', aspect: 'reflectionAspect2', short: 'reflectionAspect2Short' },
@@ -111,7 +143,7 @@ export async function render(container, route) {
             ${t('thisWeekReflection')}
           </h3>
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="date-range-pill">${formatDate(thisWeekStart)} – ${formatDate(thisWeekEnd)}</span>
+            <span class="date-range-pill">${formatReflectionDate(thisWeekStart)} – ${formatReflectionDate(thisWeekEnd)}</span>
             <span class="status-badge ${thisWeekReflection ? 'filled' : 'empty'}">
               ${thisWeekReflection ? t('reflectionStatusFilled') : t('reflectionStatusEmpty')}
             </span>
@@ -171,8 +203,15 @@ export async function render(container, route) {
         <div class="card-body">
           ${reflections.length > 0 ? `
             <div class="reflection-history-list" role="list">
-              ${reflections.map(reflection => renderHistoryCard(reflection)).join('')}
+              ${(reflectionHistoryShowAll ? reflections : reflections.slice(0, 3)).map(reflection => renderHistoryCard(reflection)).join('')}
             </div>
+            ${reflections.length > 3 ? `
+              <div class="reflection-history-toggle" style="margin-top: 14px; text-align: center;">
+                <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-reflection-history">
+                  ${reflectionHistoryShowAll ? t('showLess', { count: reflections.length }) : t('showAll', { count: reflections.length })}
+                </button>
+              </div>
+            ` : ''}
           ` : `
             <p class="empty-state">${t('noReflectionsYet')}</p>
           `}
@@ -181,15 +220,25 @@ export async function render(container, route) {
     </div>
   `;
 
-  // Render trend chart
+  // Render trend chart (deduplicated by weekStart in chronological order)
   if (reflections.length > 0) {
-    const chartData = reflections.slice().reverse().map(r => ({
+    const seenWeeks = new Set();
+    const uniqueChronological = reflections
+      .filter(r => {
+        const key = String(r.weekStart || r.id || '');
+        if (seenWeeks.has(key)) return false;
+        seenWeeks.add(key);
+        return true;
+      })
+      .reverse();
+
+    const chartData = uniqueChronological.map(r => ({
       date: new Date(r.weekStart),
       q1: r.q1,
       q2: r.q2,
       q3: r.q3,
       q4: r.q4,
-      avg: (r.q1 + r.q2 + r.q3 + r.q4) / 4
+      avg: Number(((r.q1 + r.q2 + r.q3 + r.q4) / 4).toFixed(2))
     }));
     renderReflectionChart('reflection-chart', chartData);
   }
@@ -321,7 +370,7 @@ function renderCompletedReflection(reflection) {
       ${reflection.notes ? `
         <div class="reflection-notes">
           <strong>${t('notes')}:</strong>
-          <p>${reflection.notes}</p>
+          <p>${formatReflectionNote(reflection.notes)}</p>
         </div>
       ` : ''}
       <p class="reflection-date">${t('submittedOn', { date: formatDateTime(new Date(reflection.createdAt)) })}</p>
@@ -362,6 +411,7 @@ function renderSupportSuggestPanel(latestReflection) {
         </div>
         <div class="support-suggest-footer">
           <button class="btn btn-secondary btn-sm" data-action="view-support-directory">${t('viewSupportDirectory')}</button>
+          <a href="#/advisor-connect" class="btn btn-ghost btn-sm">${t('navAdvisorConnect')}</a>
         </div>
       </div>
     `;
@@ -378,6 +428,7 @@ function renderSupportSuggestPanel(latestReflection) {
         </div>
         <div class="support-suggest-footer">
           <button class="btn btn-secondary btn-sm" data-action="view-support-directory">${t('viewSupportDirectory')}</button>
+          <a href="#/advisor-connect" class="btn btn-ghost btn-sm">${t('navAdvisorConnect')}</a>
         </div>
       </div>
     `;
@@ -450,19 +501,19 @@ function renderInsights(reflections, tasks) {
   // Calculate estimation accuracy from recent reflections
   const recentReflections = reflections.slice(0, 4);
   const avgQ1 = recentReflections.reduce((sum, r) => sum + r.q1, 0) / recentReflections.length;
-  const avgQ3 = recentReflections.reduce((sum, r) => sum + r.q3, 0) / recentReflections.length;
+  const avgQ2 = recentReflections.reduce((sum, r) => sum + r.q2, 0) / recentReflections.length;
 
   const insights = [];
 
   if (avgQ1 >= 4) {
     insights.push({ type: 'positive', text: t('insightGoodPlanning'), action: null });
-  } else if (avgQ1 <= 2) {
+  } else if (avgQ1 < 3) {
     insights.push({ type: 'action', text: t('insightPlanningStruggles'), action: { label: t('viewTasks'), href: '#/tasks' } });
   }
 
-  if (avgQ3 >= 4) {
+  if (avgQ2 >= 4) {
     insights.push({ type: 'positive', text: t('insightAccurateEstimation'), action: null });
-  } else if (avgQ3 <= 2) {
+  } else if (avgQ2 < 3.5) {
     insights.push({ type: 'action', text: t('insightEstimationInaccurate'), action: { label: t('viewTasks'), href: '#/tasks' } });
   }
 
@@ -564,10 +615,10 @@ function renderReflectionChart(containerId, data) {
   let xLabels = '';
   data.forEach((d, i) => {
     const xi = x(i);
-    if (i % Math.max(1, Math.floor(data.length / 6)) === 0 || i === data.length - 1) {
+    if (data.length <= 8 || i % Math.ceil(data.length / 6) === 0 || i === data.length - 1) {
       xLabels += `
         <text x="${xi}" y="${height - padding.bottom + 20}" text-anchor="middle" font-size="12" fill="var(--color-ink-muted)" dominant-baseline="hanging">
-          ${formatDate(d.date, { month: 'short', day: 'numeric' })}
+          ${formatReflectionDate(d.date, { month: 'short', day: 'numeric' })}
         </text>
       `;
     }
@@ -590,7 +641,7 @@ function renderReflectionChart(containerId, data) {
       const cx = x(i);
       const cy = y(d[q.key]);
       const aspectLabel = t(q.label);
-      const dateStr = formatDate(d.date, { month: 'short', day: 'numeric' });
+      const dateStr = formatReflectionDate(d.date, { month: 'short', day: 'numeric' });
       const score = d[q.key];
       dataPoints += `
         <circle
@@ -626,8 +677,11 @@ function renderHistoryCard(reflection) {
   return `
     <article class="reflection-history-card" role="listitem">
       <header class="history-card-header d-flex flex-wrap justify-between align-items-center gap-3">
-        <div class="history-date">${t('weekOf', { date: formatDate(new Date(reflection.weekStart)) })}</div>
-        <span class="history-avg-pill ${avgClass}">${avg.toFixed(1)} / 5.0</span>
+        <div class="history-date">${t('weekOf', { date: formatReflectionDate(new Date(reflection.weekStart)) })}</div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="history-avg-pill ${avgClass}">${avg.toFixed(1)} / 5.0</span>
+          ${reflection.id ? `<button type="button" class="btn btn-ghost btn-sm" data-action="delete-reflection" data-reflection-id="${reflection.id}" aria-label="${t('delete')}" title="${t('delete')}" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--color-ink-muted);"><svg width="15" height="15" style="width: 15px; height: 15px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>` : ''}
+        </div>
       </header>
       <div class="aspect-breakdown" role="list" aria-label="${t('aspectBreakdown')}">
         ${QUESTIONS.map((q, i) => `
@@ -640,7 +694,7 @@ function renderHistoryCard(reflection) {
       </div>
       ${reflection.notes ? `
         <div class="history-notes">
-          <p>${reflection.notes}</p>
+          <p>${formatReflectionNote(reflection.notes)}</p>
         </div>
       ` : ''}
     </article>
