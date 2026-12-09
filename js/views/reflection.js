@@ -6,7 +6,7 @@
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { getSession } from '../storage.js';
-import { reflectionRepo, taskRepo, settingsRepo } from '../store.js';
+import { reflectionRepo, taskRepo, settingsRepo, supportResourceRepo } from '../store.js';
 import { startOfDay, addDays, formatDate, getWeekStart, getWeekEnd, formatDateTime } from '../utils/date.js';
 import { showToast, showModal, confirmDialog } from '../ui.js';
 import { renderLineChart } from '../charts.js';
@@ -32,6 +32,27 @@ const QUICK_CHIPS = {
     'Rest time allocation was good'
   ]
 };
+
+/**
+ * Check if reflection scores indicate need for support services
+ * @param {Object} reflection - Reflection object with q1-q4 scores (1-5)
+ * @returns {boolean} True if support should be suggested
+ */
+function shouldSuggestSupport(reflection) {
+  if (!reflection) return false;
+
+  // Lower scores (1-2) on positive metrics indicate struggles
+  // q1: on-time completion (higher = better)
+  // q2: estimation accuracy (higher = better)
+  // q3: study effectiveness (higher = better)
+  // q4: rest adequacy (higher = better)
+  const scores = [reflection.q1, reflection.q2, reflection.q3, reflection.q4];
+  const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+
+  // Trigger if average is low (<= 2.5) OR any critical metric is very low (<= 2)
+  // Also trigger if rest (q4) is very low (<= 2) regardless of others
+  return avgScore <= 2.5 || reflection.q1 <= 2 || reflection.q2 <= 2 || reflection.q3 <= 2 || reflection.q4 <= 2;
+}
 
 const RATING_LABELS = {
   id: { 1: 'Sangat Kurang', 2: 'Kurang', 3: 'Cukup', 4: 'Baik', 5: 'Sangat Baik' },
@@ -99,6 +120,11 @@ export async function render(container, route) {
         <div class="card-body">
           ${thisWeekReflection ? renderCompletedReflection(thisWeekReflection) : renderReflectionForm()}
         </div>
+      </section>
+
+      <!-- Support Suggest Panel (Saran Layanan Dukungan) -->
+      <section class="support-suggest-panel ${shouldSuggestSupport(thisWeekReflection || reflections[0]) ? 'active' : ''}" aria-labelledby="support-suggest-title">
+        ${renderSupportSuggestPanel(thisWeekReflection || reflections[0])}
       </section>
 
       <!-- Insights (Wawasan Kebiasaan) -->
@@ -302,6 +328,60 @@ function renderCompletedReflection(reflection) {
       <button class="btn btn-secondary" data-action="edit-reflection">${t('editReflection')}</button>
     </div>
   `;
+}
+
+function renderSupportSuggestPanel(latestReflection) {
+  const resources = supportResourceRepo.getActive().slice(0, 3);
+
+  if (shouldSuggestSupport(latestReflection)) {
+    // Active state: show specific recommendations based on reflection scores
+    return `
+      <div class="support-suggest-banner active">
+        <div class="support-suggest-header">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div>
+            <h4 class="support-suggest-title">${t('supportSuggestTitle')}</h4>
+            <p class="support-suggest-desc">${t('supportSuggestDesc')}</p>
+          </div>
+        </div>
+        <div class="support-suggest-grid">
+          ${resources.map(r => `
+            <article class="support-suggest-card" role="listitem">
+              <div class="support-card-header">
+                <span class="support-card-category">${r.category}</span>
+                <h5 class="support-card-name">${r.name}</h5>
+              </div>
+              <p class="support-card-description">${r.description}</p>
+              <div class="support-card-meta">
+                ${r.schedule ? `<span class="support-card-schedule"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>${r.schedule}</span>` : ''}
+                ${r.location ? `<span class="support-card-location"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0"></path><circle cx="12" cy="10" r="3"></circle></svg>${r.location}</span>` : ''}
+              </div>
+              ${r.contact ? `<a href="${r.contact.startsWith('http') ? r.contact : 'mailto:' + r.contact}" class="support-card-contact" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>${r.contact}</a>` : ''}
+            </article>
+          `).join('')}
+        </div>
+        <div class="support-suggest-footer">
+          <button class="btn btn-secondary btn-sm" data-action="view-support-directory">${t('viewSupportDirectory')}</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Normal state: collapsible/banner showing optional access
+    return `
+      <div class="support-suggest-banner optional">
+        <div class="support-suggest-header">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          <div>
+            <h4 class="support-suggest-title">${t('supportSuggestTitle')}</h4>
+            <p class="support-suggest-desc">${t('supportSuggestOptional')}</p>
+          </div>
+        </div>
+        <div class="support-suggest-footer">
+          <button class="btn btn-secondary btn-sm" data-action="view-support-directory">${t('viewSupportDirectory')}</button>
+        </div>
+      </div>
+    `;
+  }
 }
 
 function renderReflectionForm() {
@@ -722,6 +802,17 @@ function addEventListeners(container, studentId, thisWeekReflection, formAnswers
         navigate(href.slice(1));
       }
     });
+  });
+
+  // View Support Directory button
+  container.querySelector('[data-action="view-support-directory"]')?.addEventListener('click', () => {
+    if (location.hash === '#/support') {
+      // If already on support route (Tahap 4), navigate
+      window.location.reload();
+    } else {
+      // Show toast info for now (route will be added in Tahap 4)
+      showToast('info', t('info'), t('supportDirectoryComingSoon') || 'Direktori layanan dukungan akan segera tersedia (Tahap 4)');
+    }
   });
 }
 

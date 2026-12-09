@@ -30,6 +30,7 @@ const ICONS = {
   // history: history (clock with counter-clockwise arrow)
   history: `<svg class="icon sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M13 3.6a2 2 0 0 1 1.4.6l3 3.8M13 21a8 8 0 0 0 0-16 8 8 0 0 0 0 16Z"></path><path d="M13 12h7a1 1 0 0 1 0 2h-7"></path></svg>`,
   reflection: `<svg class="icon sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`,
+  target: `<svg class="icon sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>`,
   admin: `<svg class="icon sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
   about: `<svg class="icon sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
   logout: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>`,
@@ -95,6 +96,7 @@ const ROUTES = {
   '/recommendations': { view: 'recommendations', auth: true },
   '/history': { view: 'history', auth: true },
   '/reflection': { view: 'reflection', auth: true },
+  '/goals': { view: 'goals', auth: true },
 
   // Role-specific portal routes (use role-portal view)
   '/advisor': { view: 'role-portal', auth: true, role: 'advisor', title: 'Portal Academic Advisor' },
@@ -588,7 +590,8 @@ function buildSidebarNav(authNav, role) {
       { path: '/calendar', icon: 'calendar', label: 'navCalendar', fallback: 'Kalender' },
       { path: '/recommendations', icon: 'recommendations', label: 'navRecommendations', fallback: 'Rekomendasi' },
       { path: '/history', icon: 'history', label: 'navHistory', fallback: 'Riwayat' },
-      { path: '/reflection', icon: 'reflection', label: 'navReflection', fallback: 'Refleksi Mingguan' }
+      { path: '/reflection', icon: 'reflection', label: 'navReflection', fallback: 'Refleksi Mingguan' },
+      { path: '/goals', icon: 'target', label: 'navGoals', fallback: 'Target Diri' }
     ],
     advisor: [
       { path: '/advisor', icon: 'users', label: 'navAdvisorPortal', fallback: 'Portal Advisor' }
@@ -721,6 +724,7 @@ export function updateTopbarPageTitle() {
     '/recommendations': { key: 'navRecommendations', icon: 'recommendations' },
     '/history': { key: 'navHistory', icon: 'history' },
     '/reflection': { key: 'navReflection', icon: 'reflection' },
+    '/goals': { key: 'navGoals', icon: 'target' },
     '/advisor': { key: 'navAdvisorPortal', icon: 'users' },
     '/counselor': { key: 'navCounselorPortal', icon: 'calendar' },
     '/admin': { key: 'navAdminPortal', icon: 'admin' },

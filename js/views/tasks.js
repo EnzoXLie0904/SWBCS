@@ -10,6 +10,10 @@ import { taskRepo, courseRepo } from '../store.js';
 import { formatDate, formatDateTimeLocal, formatTime, isOverdue, isDueSoon } from '../utils/date.js';
 import { showToast, showModal, confirmDialog, debounce, escapeHtml } from '../ui.js';
 
+function formatRupiah(amount) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+}
+
 let currentView = 'list'; // 'list' or 'board'
 let currentFilter = { status: '', priority: '', course: '', search: '' };
 let currentSort = { field: 'dueDate', direction: 'asc' };
@@ -42,6 +46,14 @@ export async function render(container, route) {
           <p class="page-subtitle">${t('tasksSubtitle')}</p>
         </div>
         <div class="page-actions">
+          <div class="task-funds-summary" aria-live="polite">
+            ${(() => {
+              const allTasks = taskRepo.getByStudent(studentId);
+              const activeTasks = allTasks.filter(t => t.status !== 'Completed');
+              const totalFunds = activeTasks.reduce((sum, t) => sum + (Number(t.fundsNeeded) || 0), 0);
+              return totalFunds > 0 ? `<span class="funds-badge">${t('totalActiveFunds')}: ${formatRupiah(totalFunds)}</span>` : '';
+            })()}
+          </div>
           <button class="btn btn-primary" data-action="add-task">
             <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             ${t('addTask')}
@@ -206,12 +218,15 @@ function renderTasksContentHtml(studentId, courses) {
                   const dueDate = new Date(task.dueDate);
                   const overdue = isOverdue(task.dueDate) && task.status !== 'Completed';
                   const dueSoon = isDueSoon(task.dueDate) && task.status !== 'Completed';
+                  const fundsNeeded = Number(task.fundsNeeded) || 0;
+                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--inline">${formatRupiah(fundsNeeded)}</span>` : '';
                   return `
                     <tr class="${overdue ? 'overdue' : ''} ${dueSoon ? 'due-soon' : ''}" data-task-id="${task.id}">
                       <td>
                         <div class="task-title-cell">
                           <strong>${escapeHtml(task.title)}</strong>
                           ${task.description ? `<span class="task-desc">${escapeHtml(task.description)}</span>` : ''}
+                          ${fundsBadge}
                         </div>
                       </td>
                       <td>
@@ -269,11 +284,14 @@ function renderTasksContentHtml(studentId, courses) {
                   const course = courses.find(c => c.id === task.courseId);
                   const dueDate = new Date(task.dueDate);
                   const overdue = isOverdue(task.dueDate) && task.status !== 'Completed';
+                  const fundsNeeded = Number(task.fundsNeeded) || 0;
+                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--card">${formatRupiah(fundsNeeded)}</span>` : '';
                   return `
                     <article class="task-card ${overdue ? 'overdue' : ''}" draggable="true" data-task-id="${task.id}" role="listitem" tabindex="0">
                       <div class="task-card-header">
                         <span class="task-card-course" style="--course-color: ${course?.color || '#3B82F6'}" aria-hidden="true"></span>
                         <h4 class="task-card-title">${escapeHtml(task.title)}</h4>
+                        ${fundsBadge}
                       </div>
                       ${task.description ? `<p class="task-card-desc">${escapeHtml(task.description)}</p>` : ''}
                       <div class="task-card-meta">
@@ -633,6 +651,11 @@ async function openTaskModal(taskId, isEdit, studentId) {
             <div class="form-error" id="dueDate-error" style="display:none;"></div>
           </div>
         </div>
+        <div class="form-group">
+          <label for="task-funds" class="form-label">${t('taskFundsNeeded')}</label>
+          <input type="number" id="task-funds" name="fundsNeeded" class="form-input" min="0" step="1000" value="${Number(task?.fundsNeeded) || 0}" placeholder="0">
+          <small class="form-hint">${t('taskFundsHint')}</small>
+        </div>
       </form>
     `,
     actions: [
@@ -692,7 +715,8 @@ async function openTaskModal(taskId, isEdit, studentId) {
           estimatedHours,
           actualHours: parseFloat(form.actualHours.value || 0),
           priority: form.priority.value,
-          status: form.status.value
+          status: form.status.value,
+          fundsNeeded: Math.max(0, Number(form.fundsNeeded.value) || 0)
         };
 
         try {
