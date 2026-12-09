@@ -282,6 +282,9 @@ function buildShell(layoutType) {
               ${ICONS.logo}
               <span>SWBCS</span>
             </a>
+            <button type="button" class="sidebar-close-btn" data-action="close-sidebar" aria-label="Close navigation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
           </div>
 
           <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
@@ -574,6 +577,8 @@ function updateSidebarNav(isLoggedIn, role) {
     }
   }
 
+  syncSidebarRoleLabels();
+
   // Update active nav item
   updateActiveNavItem();
 }
@@ -583,6 +588,29 @@ function updateSidebarNav(isLoggedIn, role) {
  * @param {HTMLElement} authNav - Auth nav ul element
  * @param {string} role - User role
  */
+
+function syncSidebarRoleLabels() {
+  const isEn = t('navTasks') === 'Tasks' || getLanguage() === 'en';
+  const demoSelect = document.getElementById('demo-role-select');
+  if (demoSelect) {
+    const studentOpt = demoSelect.querySelector('option[value="student"]');
+    const targetOptText = isEn ? 'Demo Student' : 'Mahasiswa Demo';
+    if (studentOpt && studentOpt.textContent.trim() !== targetOptText) {
+      studentOpt.textContent = targetOptText;
+    }
+  }
+  const userRoleEl = document.getElementById('user-role');
+  if (userRoleEl) {
+    const raw = (userRoleEl.textContent || '').trim();
+    if (/^(mahasiswa(\s+demo)?|student|demo\s+student)$/i.test(raw)) {
+      const targetRoleText = isEn ? 'Student' : 'Mahasiswa';
+      if (raw !== targetRoleText) {
+        userRoleEl.textContent = targetRoleText;
+      }
+    }
+  }
+}
+
 function buildSidebarNav(authNav, role) {
   const navConfigs = {
     student: [
@@ -1074,6 +1102,24 @@ export function getRouteParam(name) {
  * Initialize router
  */
 export function initRouter() {
+
+  if (!window.__swbcsSidebarRoleObserver) {
+    window.__swbcsSidebarRoleObserver = true;
+    const obs = new MutationObserver(() => syncSidebarRoleLabels());
+    const startObs = () => {
+      const sidebar = document.querySelector('.app-sidebar');
+      if (sidebar) {
+        obs.observe(sidebar, { childList: true, subtree: true, characterData: true });
+        syncSidebarRoleLabels();
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startObs);
+    } else {
+      startObs();
+    }
+  }
+
 
   if (typeof window !== 'undefined' && !window.__swbcsLangListenerBound) {
     window.__swbcsLangListenerBound = true;

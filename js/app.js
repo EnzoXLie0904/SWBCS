@@ -165,9 +165,14 @@ function setupGlobalListeners() {
     }
   });
 
-  // Close mobile sidebar when clicking overlay
+  // Close mobile sidebar when clicking overlay, close button, or nav link on mobile
   document.addEventListener('click', (e) => {
-    if (e.target.matches('.sidebar-overlay')) {
+    if (
+      e.target.matches('.sidebar-overlay') ||
+      e.target.matches('[data-action="close-sidebar"]') ||
+      e.target.closest('[data-action="close-sidebar"]') ||
+      (window.innerWidth < 1024 && e.target.closest('#app-sidebar [data-nav]'))
+    ) {
       closeAppSidebar();
     }
   });
@@ -279,6 +284,7 @@ function toggleAppSidebar() {
     if (overlay) {
       overlay.classList.toggle('open', isOpen);
     }
+    document.body.classList.toggle('sidebar-drawer-open', isOpen);
     // Update aria-expanded on toggle button
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-expanded', isOpen);
@@ -298,6 +304,7 @@ function toggleAppSidebar() {
  * Close app sidebar drawer (mobile)
  */
 function closeAppSidebar() {
+  document.body.classList.remove('sidebar-drawer-open');
   const sidebar = document.getElementById('app-sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   const toggleBtn = document.querySelector('[data-action="toggle-sidebar"]');

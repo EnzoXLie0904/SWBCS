@@ -1,0 +1,490 @@
+/* ==========================================================================
+   SWBCS Mobile Responsive Layer (360px - 1023px)
+   Loaded after all component/page stylesheets, before print.css
+   ========================================================================== */
+
+/* Prevent horizontal overflow globally */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body.sidebar-drawer-open {
+  overflow: hidden;
+}
+
+/* --- Mobile Sidebar Drawer & Overlay (< 1024px) --- */
+.sidebar-close-btn {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 12, 24, 0.62);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: calc(var(--z-sidebar, 1000) - 1);
+  }
+
+  .sidebar-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .app-sidebar {
+    width: min(84vw, 300px) !important;
+    max-width: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  .app-sidebar .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sidebar-close-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .app-sidebar .sidebar-link {
+    min-height: 42px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}
+
+/* --- Tablet & Phone General Layout (<= 768px) --- */
+@media (max-width: 768px) {
+  .app-main,
+  .view-container,
+  .page-content {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .app-main {
+    padding-top: 16px !important;
+    padding-bottom: 28px !important;
+  }
+
+  /* Page Headers */
+  .page-header,
+  .goals-header,
+  .tasks-header,
+  .reflection-header,
+  .history-header,
+  .analysis-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .page-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-actions > .btn,
+  .goals-header > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .funds-summary-pill {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Filter & Toolbar Bars */
+  .goals-toolbar,
+  .filter-bar,
+  .tasks-toolbar,
+  .history-filters {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+
+  .goals-toolbar-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .goals-toolbar-label {
+    min-width: 68px;
+  }
+
+  .goals-toolbar-select {
+    flex: 1;
+    width: 100%;
+    min-width: 0 !important;
+    height: 40px !important;
+  }
+
+  .goals-toolbar-search {
+    max-width: none !important;
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .goals-toolbar-search input {
+    height: 40px !important;
+  }
+
+  /* Multi-column Grids -> Single Column */
+  .goals-stats-grid,
+  .goals-grid,
+  .dashboard-stats,
+  .stats-grid,
+  .kpi-grid,
+  .cards-grid,
+  .recommendations-grid,
+  .reflection-summary-grid,
+  .portal-stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Tables: horizontal swipe on small screens */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Tabs: horizontal swipe without wrapping awkwardly */
+  .tabs,
+  .tab-list,
+  .portal-tabs,
+  .support-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .tabs::-webkit-scrollbar,
+  .tab-list::-webkit-scrollbar,
+  .portal-tabs::-webkit-scrollbar,
+  .support-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs > *,
+  .tab-list > *,
+  .portal-tabs > *,
+  .support-tabs > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Charts & SVG containers */
+  .chart-wrapper,
+  .chart-container,
+  .trend-chart-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    padding: 12px !important;
+    align-items: flex-end;
+  }
+
+  .modal,
+  .modal-sm,
+  .modal-lg,
+  .modal-xl {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88vh !important;
+    border-radius: 16px !important;
+    margin: 0 !important;
+  }
+
+  .modal-header {
+    padding: 14px 16px !important;
+  }
+
+  .modal-body {
+    padding: 14px 16px !important;
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    padding: 12px 16px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+    justify-content: center;
+  }
+}
+
+/* --- Phone Screens (<= 480px) --- */
+@media (max-width: 480px) {
+  /* Prevent mobile browser auto-zoom on input focus */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea,
+  .form-input,
+  .goals-toolbar-select {
+    font-size: 16px !important;
+  }
+
+  /* App Topbar compact fit down to 360px */
+  .app-topbar-inner {
+    padding: 0 10px !important;
+    gap: 8px !important;
+  }
+
+  .topbar-start {
+    gap: 8px !important;
+  }
+
+  .topbar-logo {
+    font-size: 1.05rem !important;
+    gap: 6px !important;
+  }
+
+  .topbar-logo .icon {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .topbar-menu {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .topbar-actions {
+    gap: 4px !important;
+  }
+
+  .topbar-actions .btn-icon {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  /* Landing Page Navbar fit on 360px without clipping */
+  .landing-page .landing-nav {
+    height: 60px;
+  }
+
+  .landing-page .landing-nav-inner {
+    padding: 0 12px !important;
+    gap: 6px !important;
+  }
+
+  .landing-page .landing-nav-logo {
+    font-size: 1.05rem !important;
+    gap: 6px !important;
+  }
+
+  .landing-page .landing-nav-logo .icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .landing-page .landing-nav-right {
+    gap: 5px !important;
+  }
+
+  .landing-page .landing-nav-right .btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 9px !important;
+    font-size: 0.76rem !important;
+    border-radius: 7px !important;
+  }
+
+  .landing-page .landing-nav-right .btn-icon,
+  .landing-page .landing-nav-right .landing-lang-btn {
+    width: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+  }
+
+  /* Landing Page Hero & Cards on Phone */
+  .landing-page .hero-inner {
+    padding: 26px 0 36px !important;
+    gap: 28px !important;
+  }
+
+  .landing-page .hero-eyebrow {
+    font-size: 0.72rem !important;
+    padding: 5px 11px !important;
+  }
+
+  .landing-page .hero-title {
+    font-size: 1.85rem !important;
+  }
+
+  .landing-page .hero-description {
+    font-size: 0.94rem !important;
+  }
+
+  .landing-page .hero-micro-badges {
+    justify-content: center;
+  }
+
+  .landing-page .preview-content {
+    padding: 16px 14px !important;
+    gap: 14px !important;
+  }
+
+  .landing-page .preview-gauge svg {
+    width: 176px !important;
+    height: 152px !important;
+  }
+
+  .landing-page .preview-focus-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .landing-page .focus-strip-label,
+  .landing-page .focus-strip-desc {
+    white-space: normal !important;
+  }
+
+  .landing-page .landing-pillars,
+  .landing-page .landing-steps,
+  .landing-page .landing-cta {
+    padding: 36px 0 44px !important;
+  }
+
+  .landing-page .pillar-card,
+  .landing-page .step-card {
+    padding: 20px 18px !important;
+  }
+
+  .landing-page .cta-card {
+    padding: 32px 18px !important;
+  }
+
+  /* Auth Pages (Login / Register) on Phone */
+  .auth-page {
+    padding: 16px 12px 32px !important;
+    min-height: calc(100vh - 110px);
+  }
+
+  .auth-card {
+    padding: 22px 16px 20px !important;
+    border-radius: 16px !important;
+  }
+
+  .auth-title {
+    font-size: 1.45rem !important;
+  }
+
+  /* Personal Goals Card Controls on Phone */
+  .goal-card {
+    padding: 14px !important;
+  }
+
+  .goal-progress-controls {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .goal-progress-slider {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: 10px !important;
+    margin: 4px 0 !important;
+  }
+
+  .goal-progress-slider::-webkit-slider-thumb {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .goal-btn-quick {
+    flex: 1 1 calc(50% - 4px);
+    min-height: 36px;
+    text-align: center;
+    font-size: 0.78rem !important;
+  }
+
+  /* Calendar 7-day grid compact on 360px */
+  .calendar-grid,
+  .calendar-days {
+    gap: 3px !important;
+  }
+
+  .calendar-day,
+  .calendar-cell {
+    min-height: 46px !important;
+    padding: 4px 3px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* App Footer compact */
+  .app-footer {
+    padding: 14px 12px !important;
+  }
+}
+
+/* --- Extra Small Phones (<= 380px) --- */
+@media (max-width: 380px) {
+  .landing-page .landing-nav-logo span {
+    font-size: 0.96rem;
+  }
+
+  .landing-page .landing-nav-right .btn {
+    padding: 0 7px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+}
