@@ -4,7 +4,7 @@
  * Password hashing with SHA-256 + salt via SubtleCrypto
  */
 
-import { getSession, setSession, clearSession } from './storage.js';
+import { getSession, setSession, clearSession, setDemoWorkspace, clearDemoWorkspace, isDemoWorkspace, getDemoWorkspaceId } from './storage.js';
 import { studentRepo, taskRepo, courseRepo, availabilityRepo } from './store.js';
 import { navigate } from './router.js';
 import { showToast } from './ui.js';
@@ -15,6 +15,181 @@ import { loadSampleData } from './services/SeedData.js';
 
 // Session key
 const SESSION_KEY = 'aoews_session';
+
+/**
+ * Role definitions and demo profiles
+ */
+export const ROLES = {
+  STUDENT: 'student',
+  ADVISOR: 'advisor',
+  COUNSELOR: 'counselor',
+  ADMIN: 'admin'
+};
+
+export const DEMO_PROFILES = {
+  [ROLES.STUDENT]: {
+    id: '20240001',
+    name: 'Demo Student',
+    email: 'student@demo.com',
+    role: ROLES.STUDENT,
+    label: 'Mahasiswa Demo'
+  },
+  [ROLES.ADVISOR]: {
+    id: 'demo-advisor',
+    name: 'Dr. Budi Santoso',
+    email: 'advisor@swbcs.demo',
+    role: ROLES.ADVISOR,
+    label: 'Academic Advisor'
+  },
+  [ROLES.COUNSELOR]: {
+    id: 'demo-counselor',
+    name: 'Rina Wijaya, M.Psi.',
+    email: 'counselor@swbcs.demo',
+    role: ROLES.COUNSELOR,
+    label: 'Counselor'
+  },
+  [ROLES.ADMIN]: {
+    id: 'demo-admin',
+    name: 'Admin Layanan Mahasiswa',
+    email: 'admin@swbcs.demo',
+    role: ROLES.ADMIN,
+    label: 'Student Support Admin'
+  }
+};
+
+/**
+ * Get current user's role (defaults to 'student' for backward compatibility)
+ * @returns {string} Current role
+ */
+export function getCurrentRole() {
+  const user = getCurrentUser();
+  return user?.role || ROLES.STUDENT;
+}
+
+/**
+ * Check if current user has any of the specified roles
+ * @param {...string} roles - Roles to check
+ * @returns {boolean} True if user has any of the roles
+ */
+export function hasRole(...roles) {
+  const currentRole = getCurrentRole();
+  return roles.includes(currentRole);
+}
+
+/**
+ * Switch demo role while keeping the same workspace data
+ * @param {string} role - Role to switch to ('student' | 'advisor' | 'counselor' | 'admin')
+ * @returns {Promise<Object>} Result with success status
+ */
+export async function switchDemoRole(role) {
+  const validRoles = Object.values(ROLES);
+  if (!validRoles.includes(role)) {
+    return { success: false, error: 'Invalid role' };
+  }
+
+  const profile = DEMO_PROFILES[role];
+  if (!profile) {
+    return { success: false, error: 'Demo profile not found' };
+  }
+
+  // Get current session to preserve demo workspace
+  const existingSession = getSession();
+  const demoStudentId = DEMO_PROFILES[ROLES.STUDENT].id;
+  const demoWorkspaceId = existingSession?.demoWorkspaceId || demoStudentId;
+
+  // Build updated session with demoWorkspaceId explicitly included
+  // Works both when already logged in and when called from Login page (if existingSession is null)
+  const updatedSession = {
+    ...(existingSession || { loggedInAt: new Date().toISOString() }),
+    demoWorkspaceId,
+    isDemo: true,
+    user: {
+      studentId: profile.id,
+      name: profile.name,
+      email: profile.email,
+      role: profile.role
+    }
+  };
+
+  setSession(updatedSession);
+
+  // Show toast notification
+  showToast('info', 'Peran Demo Berubah', `Sekarang masuk sebagai ${profile.label} (${profile.name})`);
+
+  return { success: true, user: updatedSession.user };
+}
+
+/**
+ * Initialize demo accounts for all 4 roles
+ * @returns {Promise<void>}
+ */
+export async function initDemoAccounts() {
+  // Demo Student (existing)
+  const demoStudent = studentRepo.getByEmail('student@demo.com');
+  if (!demoStudent) {
+    const salt = generateSalt();
+    const passwordHash = await hashPassword('demo123', salt);
+    studentRepo.create({
+      studentId: '20240001',
+      name: 'Demo Student',
+      email: 'student@demo.com',
+      passwordHash,
+      salt,
+      role: ROLES.STUDENT,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  // Demo Advisor
+  const demoAdvisor = studentRepo.getByEmail('advisor@swbcs.demo');
+  if (!demoAdvisor) {
+    const salt = generateSalt();
+    const passwordHash = await hashPassword('advisor123', salt);
+    studentRepo.create({
+      studentId: 'demo-advisor',
+      name: 'Dr. Budi Santoso',
+      email: 'advisor@swbcs.demo',
+      passwordHash,
+      salt,
+      role: ROLES.ADVISOR,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  // Demo Counselor
+  const demoCounselor = studentRepo.getByEmail('counselor@swbcs.demo');
+  if (!demoCounselor) {
+    const salt = generateSalt();
+    const passwordHash = await hashPassword('counselor123', salt);
+    studentRepo.create({
+      studentId: 'demo-counselor',
+      name: 'Rina Wijaya, M.Psi.',
+      email: 'counselor@swbcs.demo',
+      passwordHash,
+      salt,
+      role: ROLES.COUNSELOR,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  // Demo Admin
+  const demoAdmin = studentRepo.getByEmail('admin@swbcs.demo');
+  if (!demoAdmin) {
+    const salt = generateSalt();
+    const passwordHash = await hashPassword('admin123', salt);
+    studentRepo.create({
+      studentId: 'demo-admin',
+      name: 'Admin Layanan Mahasiswa',
+      email: 'admin@swbcs.demo',
+      passwordHash,
+      salt,
+      role: ROLES.ADMIN,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  console.log('[Auth] Demo accounts initialized for all 4 roles');
+}
 
 /**
  * Validate email format
@@ -157,9 +332,15 @@ export async function login(email, password) {
     role: student.role
   };
 
+  // Check if this is a demo account - if so, set demoWorkspaceId to demo student's ID
+  const demoEmails = Object.values(DEMO_PROFILES).map(p => p.email);
+  const isDemoAccount = demoEmails.includes(student.email.toLowerCase());
+  const demoStudentId = DEMO_PROFILES[ROLES.STUDENT].id;
+
   const session = {
     user: sessionUser,
-    loginTime: new Date().toISOString()
+    loginTime: new Date().toISOString(),
+    ...(isDemoAccount && { demoWorkspaceId: demoStudentId, isDemo: true })
   };
 
   setSession(session);
@@ -344,37 +525,6 @@ export async function resetData(studentId) {
  * @returns {Promise<void>}
  */
 export async function initAuth() {
-  // Seed demo student account
-  const demoStudent = studentRepo.getByEmail('student@demo.com');
-  if (!demoStudent) {
-    const salt = generateSalt();
-    const passwordHash = await hashPassword('demo123', salt);
-    studentRepo.create({
-      studentId: '20240001',
-      name: 'Demo Student',
-      email: 'student@demo.com',
-      passwordHash,
-      salt,
-      role: 'student',
-      createdAt: new Date().toISOString()
-    });
-  }
-
-  // Seed demo admin account
-  const demoAdmin = studentRepo.getByEmail('admin@demo.com');
-  if (!demoAdmin) {
-    const salt = generateSalt();
-    const passwordHash = await hashPassword('admin123', salt);
-    studentRepo.create({
-      studentId: '20240000',
-      name: 'Demo Admin',
-      email: 'admin@demo.com',
-      passwordHash,
-      salt,
-      role: 'admin',
-      createdAt: new Date().toISOString()
-    });
-  }
-
+  await initDemoAccounts();
   console.log('[Auth] Initialized');
 }

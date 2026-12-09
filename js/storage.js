@@ -6,16 +6,31 @@
 
 const STORAGE_PREFIX = 'aoews_';
 const SESSION_KEY = 'aoews_session';
+const DEMO_WORKSPACE_KEY = 'demoWorkspaceId';
 
 /**
- * Generate namespaced key for current user
+ * Get the active workspace ID for storage namespacing.
+ * In demo mode, this returns the demo student's ID so all roles share the same data.
+ * @returns {string} Workspace ID
+ */
+function getActiveWorkspaceId() {
+  const session = getSession();
+  // If demo workspace is set, use it (allows role switching without data isolation)
+  if (session?.demoWorkspaceId) {
+    return session.demoWorkspaceId;
+  }
+  // Otherwise use the current user's studentId
+  return session?.user?.studentId || 'anonymous';
+}
+
+/**
+ * Generate namespaced key for current workspace
  * @param {string} key - Base key
  * @returns {string} Namespaced key
  */
 function getNamespacedKey(key) {
-  const session = getSession();
-  const userId = session?.user?.studentId || 'anonymous';
-  return `${STORAGE_PREFIX}${userId}_${key}`;
+  const workspaceId = getActiveWorkspaceId();
+  return `${STORAGE_PREFIX}${workspaceId}_${key}`;
 }
 
 /**
@@ -223,6 +238,63 @@ export function clearSession() {
     console.error('[Storage] clearSession error:', e);
     return false;
   }
+}
+
+/**
+ * Demo Workspace Management
+ * Allows role switching while keeping the same data namespace
+ */
+
+/**
+ * Set the demo workspace ID (demo student's studentId)
+ * This enables cross-role data access in demo mode
+ * @param {string} studentId - Demo student's ID
+ * @returns {boolean} Success status
+ */
+export function setDemoWorkspace(studentId) {
+  try {
+    const session = getSession();
+    if (!session) return false;
+    const updatedSession = { ...session, demoWorkspaceId: studentId };
+    return setSession(updatedSession);
+  } catch (e) {
+    console.error('[Storage] setDemoWorkspace error:', e);
+    return false;
+  }
+}
+
+/**
+ * Clear the demo workspace ID (exit demo mode)
+ * @returns {boolean} Success status
+ */
+export function clearDemoWorkspace() {
+  try {
+    const session = getSession();
+    if (!session) return false;
+    const { demoWorkspaceId, ...rest } = session;
+    return setSession(rest);
+  } catch (e) {
+    console.error('[Storage] clearDemoWorkspace error:', e);
+    return false;
+  }
+}
+
+/**
+ * Check if currently in demo workspace mode
+ * @returns {boolean}
+ */
+export function isDemoWorkspace() {
+  const session = getSession();
+  return !!(session?.demoWorkspaceId);
+}
+
+/**
+ * Get the demo workspace ID (demo student's studentId)
+ * @returns {string|null}
+ */
+export function getDemoWorkspaceId() {
+  const session = getSession();
+  return session?.demoWorkspaceId || null;
 }
 
 /**
