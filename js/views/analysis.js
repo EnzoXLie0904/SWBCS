@@ -110,6 +110,21 @@ export async function render(container, route) {
               </article>
             </div>
           </div>
+          <div class="an-swbcs-bar">
+            <div class="an-swbcs-funds">
+              <span class="an-swbcs-funds-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+              </span>
+              <div>
+                <span class="an-swbcs-funds-label">${t('totalActiveFunds')}</span>
+                <strong class="an-swbcs-funds-value">${(() => { const list = (typeof taskRepo !== 'undefined' && typeof taskRepo.getByStudent === 'function' && typeof studentId !== 'undefined') ? taskRepo.getByStudent(studentId) : (typeof tasks !== 'undefined' ? tasks : []); const total = list.filter(item => item.status !== 'Completed').reduce((sum, item) => sum + (Number(item.fundsNeeded) || 0), 0); return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(total); })()}</strong>
+              </div>
+            </div>
+            <div class="an-quick-links">
+              <a href="#/recommendations" class="btn btn-secondary btn-sm">${t('viewStudyPlan')}</a>
+              <a href="#/advisor-connect" class="btn btn-secondary btn-sm">${t('navAdvisorConnect')}</a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -168,7 +183,7 @@ export async function render(container, route) {
         <header class="card-header">
           <div class="an-card-title-row">
             <h3 id="breakdown-title" class="card-title">${t('calculationBreakdown')}</h3>
-            <button type="button" class="btn btn-secondary btn-sm" data-an-toggle-all="true">${t('expandAll') || 'Expand / Collapse'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-an-toggle-all="true">${t('expandAll')}</button>
           </div>
         </header>
         <div class="card-body">
@@ -181,6 +196,7 @@ export async function render(container, route) {
                   <h4>${t('step1Title')}</h4>
                   <p class="step-desc">${t('step1Desc')}</p>
                 </div>
+                <div class="an-step-right" data-step-badge="1"><span class="an-step-pill an-pill-indigo">${fmtHours(analysis.totalTaskHours)}</span><span class="an-step-chevron" aria-hidden="true"></span></div>
               </div>
               <div class="step-detail">
                 <div class="table-responsive">
@@ -229,6 +245,7 @@ export async function render(container, route) {
                   <h4>${t('step2Title')}</h4>
                   <p class="step-desc">${t('step2Desc')}</p>
                 </div>
+                <div class="an-step-right" data-step-badge="2"><span class="an-step-pill an-pill-emerald">${fmtHours(analysis.availableHours)}</span><span class="an-step-chevron" aria-hidden="true"></span></div>
               </div>
               <div class="step-detail">
                 <div class="availability-breakdown">
@@ -258,6 +275,7 @@ export async function render(container, route) {
                   <h4>${t('step3Title')}</h4>
                   <p class="step-desc">${t('step3Desc')}</p>
                 </div>
+                <div class="an-step-right" data-step-badge="3"><span class="an-step-pill an-pill-${riskLevel === 'HIGH' ? 'high' : riskLevel === 'MODERATE' ? 'moderate' : 'emerald'}">${ratioDisplay}</span><span class="an-step-chevron" aria-hidden="true"></span></div>
               </div>
               <div class="step-detail">
                 <div class="formula-box">
@@ -299,8 +317,9 @@ export async function render(container, route) {
                 <span class="step-number">4</span>
                 <div class="step-header-text">
                   <h4>${t('step4Title')}</h4>
-                  <p class="step-desc">${t('step4Desc')}</p>
+                  <p class="step-desc">${t('step4Desc', { hours: settings.thresholds?.collisionWindowHours || 48 })}</p>
                 </div>
+                <div class="an-step-right" data-step-badge="4"><span class="an-step-pill an-pill-${analysis.collisionCount >= 3 ? 'high' : analysis.collisionCount === 2 ? 'moderate' : 'neutral'}">${analysis.collisionCount} ${t('navTasks') === 'Tasks' ? (analysis.collisionCount === 1 ? 'collision' : 'collisions') : 'tabrakan'}</span><span class="an-step-chevron" aria-hidden="true"></span></div>
               </div>
               <div class="step-detail">
                 <div class="collision-detail">
@@ -335,13 +354,14 @@ export async function render(container, route) {
             </div>
 
             <!-- Step 5: Risk Level Determination -->
-            <div class="breakdown-step is-collapsed">
+            <div class="breakdown-step" data-step="5">
               <div class="step-header">
                 <span class="step-number">5</span>
                 <div class="step-header-text">
                   <h4>${t('step5Title')}</h4>
                   <p class="step-desc">${t('step5Desc')}</p>
                 </div>
+                <div class="an-step-right" data-step-badge="5"><span class="an-step-pill an-pill-${riskLevel === 'HIGH' ? 'high' : riskLevel === 'MODERATE' ? 'moderate' : 'emerald'}">${t(`risk${riskLevel}`)}</span><span class="an-step-chevron" aria-hidden="true"></span></div>
               </div>
               <div class="step-detail">
                 <div class="table-responsive">
@@ -401,10 +421,10 @@ export async function render(container, route) {
             <h3 id="tasks-detail-title" class="card-title">${t('taskDetails')}</h3>
             <div class="an-detail-controls">
               <div class="an-risk-pills" role="group">
-                <button type="button" class="an-risk-pill active" data-an-risk-filter="ALL">All</button>
-                <button type="button" class="an-risk-pill" data-an-risk-filter="HIGH">${t('riskHIGH')}</button>
-                <button type="button" class="an-risk-pill" data-an-risk-filter="MODERATE">${t('riskMODERATE')}</button>
-                <button type="button" class="an-risk-pill" data-an-risk-filter="LOW">${t('riskLOW')}</button>
+                <button type="button" class="an-risk-pill active" data-an-risk-filter="ALL">${t('navTasks') === 'Tasks' ? 'All' : 'Semua'}</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="HIGH">${t('priorityHigh')}</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="MEDIUM">${t('priorityMedium')}</button>
+                <button type="button" class="an-risk-pill" data-an-risk-filter="LOW">${t('priorityLow')}</button>
               </div>
               <input type="search" class="form-input an-detail-search" data-an-detail-search placeholder="${t('search')}" aria-label="${t('search')}">
             </div>
@@ -448,7 +468,7 @@ export async function render(container, route) {
                           </span>
                         ` : ''}
                       </td>
-                      <td class="${isOverdue ? 'overdue' : ''}">${formatDate(dueDate)}</td>
+                      <td class="${isOverdue ? 'overdue' : ''}">${new Date(dueDate).toLocaleDateString(t('navTasks') === 'Tasks' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                       <td><strong>${fmtHours(task.estimatedHours)}</strong></td>
                       <td><strong>${fmtHours(task.actualHours)}</strong></td>
                       <td><strong>${fmtHours(remaining)}</strong></td>
@@ -468,14 +488,6 @@ export async function render(container, route) {
           </div>
         </div>
       </section>
-
-      <!-- Disclaimer -->
-      <section class="disclaimer-card" aria-labelledby="analysis-disclaimer-title">
-        <div class="disclaimer-content">
-          <svg class="disclaimer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-          <div class="disclaimer-text">
-            <p>${t('analysisDisclaimer')}</p>
-          </div>
         </div>
       </section>
     </div>
@@ -550,6 +562,76 @@ function addEventListeners(container, studentId, route) {
     } catch (error) {
       showToast('error', t('error'), t('reportSaveError'));
     }
+  });
+
+  // [SWBCS_ANALYSIS_INTERACTIVE]
+  const syncToggleAllLabel = () => {
+    const btn = container.querySelector('[data-an-toggle-all]');
+    if (!btn) return;
+    const steps = [...container.querySelectorAll('.breakdown-step')];
+    const anyCollapsed = steps.some(s => s.classList.contains('is-collapsed'));
+    btn.textContent = anyCollapsed ? t('expandAll') : t('collapseAll');
+  };
+
+  container.querySelectorAll('.breakdown-step .step-header').forEach(header => {
+    header.setAttribute('role', 'button');
+    header.setAttribute('tabindex', '0');
+    const toggleStep = () => {
+      header.closest('.breakdown-step')?.classList.toggle('is-collapsed');
+      syncToggleAllLabel();
+    };
+    header.addEventListener('click', toggleStep);
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleStep();
+      }
+    });
+  });
+
+  const toggleAllBtn = container.querySelector('[data-an-toggle-all]');
+  if (toggleAllBtn) {
+    syncToggleAllLabel();
+    toggleAllBtn.addEventListener('click', () => {
+      const steps = [...container.querySelectorAll('.breakdown-step')];
+      const anyCollapsed = steps.some(s => s.classList.contains('is-collapsed'));
+      steps.forEach(s => s.classList.toggle('is-collapsed', !anyCollapsed));
+      syncToggleAllLabel();
+    });
+  }
+
+  let selectedRisk = 'ALL';
+  let searchTerm = '';
+  const priorityAliases = {
+    HIGH: ['HIGH', 'TINGGI'],
+    MEDIUM: ['MEDIUM', 'SEDANG'],
+    LOW: ['LOW', 'RENDAH']
+  };
+
+  const applyDetailFilters = () => {
+    const detailSection = container.querySelector('#tasks-detail-title')?.closest('section');
+    const rows = detailSection ? [...detailSection.querySelectorAll('tbody tr')] : [];
+    rows.forEach(row => {
+      const text = (row.textContent || '').toLowerCase();
+      const priorityEl = row.querySelector('[class*="priority"], td:nth-child(7)');
+      const priorityText = (priorityEl ? priorityEl.textContent : text).trim().toUpperCase();
+      const matchPriority = selectedRisk === 'ALL' || (priorityAliases[selectedRisk] || [selectedRisk]).some(k => priorityText.includes(k));
+      const matchSearch = !searchTerm || text.includes(searchTerm);
+      row.style.display = (matchPriority && matchSearch) ? '' : 'none';
+    });
+  };
+
+  container.querySelectorAll('[data-an-risk-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedRisk = btn.dataset.anRiskFilter || 'ALL';
+      container.querySelectorAll('[data-an-risk-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      applyDetailFilters();
+    });
+  });
+
+  container.querySelector('[data-an-detail-search]')?.addEventListener('input', e => {
+    searchTerm = (e.target.value || '').trim().toLowerCase();
+    applyDetailFilters();
   });
 }
 
