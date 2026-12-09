@@ -5,9 +5,10 @@
 
 import { t } from '../i18n.js';
 import { navigate } from '../router.js';
-import { register, login, isAuthenticated } from '../auth.js';
+import { register, login, isAuthenticated, switchDemoRole, initDemoAccounts, ROLES } from '../auth.js';
 import { showToast } from '../ui.js';
 import { loadSampleData, resetAllData } from '../services/SeedData.js';
+import { initStore } from '../store.js';
 
 let currentMode = 'login';
 
@@ -103,6 +104,28 @@ export async function render(container, route) {
               </svg>
               ${t('demoAdminLogin')}
             </button>
+
+            <div class="demo-roles-box">
+              <p class="demo-roles-label">${t('quickDemoRoles')}</p>
+              <div class="demo-roles-grid">
+                <button type="button" class="btn btn-sm btn-outline" data-demo-role="student">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                  ${t('roleStudent')}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" data-demo-role="advisor">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  ${t('roleAdvisor')}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" data-demo-role="counselor">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                  ${t('roleCounselor')}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" data-demo-role="admin">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                  ${t('roleAdmin')}
+                </button>
+              </div>
+            </div>
           ` : `
             <button type="button" class="btn btn-outline btn-block" id="load-sample-btn">
               <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -258,6 +281,41 @@ export async function render(container, route) {
       }
     });
   }
+
+  // Demo role quick buttons
+  const demoRoleButtons = container.querySelectorAll('[data-demo-role]');
+  demoRoleButtons.forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const role = btn.dataset.demoRole;
+      setLoading(btn, true);
+      try {
+        await switchDemoRole(role);
+
+        // Ensure demo accounts exist and seed data if needed
+        await initDemoAccounts();
+        const supportResourceRepo = (await import('../store.js')).supportResourceRepo;
+        if (supportResourceRepo.getAll().length === 0) {
+          await loadSampleData('20240001');
+        }
+
+        await initStore();
+
+        const defaultRoutes = {
+          'student': '/dashboard',
+          'advisor': '/advisor',
+          'counselor': '/counselor',
+          'admin': '/admin'
+        };
+        // switchDemoRole() already shows a toast
+        navigate(defaultRoutes[role] || '/dashboard');
+      } catch (error) {
+        console.error('[Auth] Demo role switch error:', error);
+        showToast('error', t('error'), t('unexpectedError'));
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+  });
 
   // Load sample data
   const loadSampleBtn = container.querySelector('#load-sample-btn');

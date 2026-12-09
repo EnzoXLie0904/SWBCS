@@ -85,7 +85,7 @@ const ROUTES = {
   '/register': { view: 'auth', public: true, meta: { mode: 'register' } },
   '/about': { view: 'about', public: true },
 
-  // Protected routes (require authentication)
+  // Protected routes (require authentication) - Student routes
   '/dashboard': { view: 'dashboard', auth: true },
   '/tasks': { view: 'tasks', auth: true },
   '/courses': { view: 'courses', auth: true },
@@ -96,8 +96,13 @@ const ROUTES = {
   '/history': { view: 'history', auth: true },
   '/reflection': { view: 'reflection', auth: true },
 
-  // Admin routes (require admin role)
-  '/admin': { view: 'admin', auth: true, role: 'admin' },
+  // Role-specific portal routes (use role-portal view)
+  '/advisor': { view: 'role-portal', auth: true, role: 'advisor', title: 'Portal Academic Advisor' },
+  '/counselor': { view: 'role-portal', auth: true, role: 'counselor', title: 'Portal Counselor' },
+  '/admin': { view: 'role-portal', auth: true, role: 'admin', title: 'Portal Student Support Admin' },
+
+  // Admin routes (require admin role) - legacy admin panel
+  '/admin/legacy': { view: 'admin', auth: true, role: 'admin' },
   '/admin/users': { view: 'admin', auth: true, role: 'admin', meta: { tab: 'users' } },
   '/admin/settings': { view: 'admin', auth: true, role: 'admin', meta: { tab: 'settings' } },
   '/admin/data': { view: 'admin', auth: true, role: 'admin', meta: { tab: 'data' } }
@@ -274,69 +279,8 @@ function buildShell(layoutType) {
           </div>
 
           <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
-            <!-- Authenticated Navigation -->
-            <ul id="auth-nav" class="sidebar-nav-list" role="list" style="display: none;">
-              <li>
-                <a href="#/dashboard" class="sidebar-link" data-nav="/dashboard" role="menuitem">
-                  ${ICONS.dashboard}
-                  <span data-i18n="navDashboard">Dashboard</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/tasks" class="sidebar-link" data-nav="/tasks" role="menuitem">
-                  ${ICONS.tasks}
-                  <span data-i18n="navTasks">Tugas</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/courses" class="sidebar-link" data-nav="/courses" role="menuitem">
-                  ${ICONS.courses}
-                  <span data-i18n="navCourses">Mata Kuliah</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/availability" class="sidebar-link" data-nav="/availability" role="menuitem">
-                  ${ICONS.availability}
-                  <span data-i18n="navAvailability">Waktu Belajar</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/analysis" class="sidebar-link" data-nav="/analysis" role="menuitem">
-                  ${ICONS.analysis}
-                  <span data-i18n="navAnalysis">Analisis</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/calendar" class="sidebar-link" data-nav="/calendar" role="menuitem">
-                  ${ICONS.calendar}
-                  <span data-i18n="navCalendar">Kalender</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/recommendations" class="sidebar-link" data-nav="/recommendations" role="menuitem">
-                  ${ICONS.recommendations}
-                  <span data-i18n="navRecommendations">Rekomendasi</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/history" class="sidebar-link" data-nav="/history" role="menuitem">
-                  ${ICONS.history}
-                  <span data-i18n="navHistory">Riwayat</span>
-                </a>
-              </li>
-              <li>
-                <a href="#/reflection" class="sidebar-link" data-nav="/reflection" role="menuitem">
-                  ${ICONS.reflection}
-                  <span data-i18n="navReflection">Refleksi</span>
-                </a>
-              </li>
-              <li class="sidebar-divider" data-admin-only>
-                <a href="#/admin" class="sidebar-link" data-nav="/admin" role="menuitem">
-                  ${ICONS.admin}
-                  <span data-i18n="navAdmin">Admin</span>
-                </a>
-              </li>
-            </ul>
+            <!-- Authenticated Navigation - Dynamic based on role -->
+            <ul id="auth-nav" class="sidebar-nav-list" role="list" style="display: none;"></ul>
 
             <!-- Public Navigation (when not logged in) -->
             <ul id="public-nav" class="sidebar-nav-list" role="list" style="display: none;">
@@ -348,6 +292,9 @@ function buildShell(layoutType) {
               </li>
             </ul>
           </nav>
+
+          <!-- Demo Role Switcher (only in demo mode) -->
+          <div id="demo-role-switcher" class="demo-role-switcher hidden" role="region" aria-label="Demo role switcher" style="display: none;"></div>
 
           <!-- User Menu (direct child of .app-sidebar for margin-top: auto) -->
           <div id="user-menu" class="sb-user hidden" role="region" aria-label="User menu">
@@ -565,6 +512,7 @@ function updateSidebarNav(isLoggedIn, role) {
   const userMenu = document.getElementById('user-menu');
   const loginPrompt = document.getElementById('login-prompt');
   const adminNavItems = document.querySelectorAll('[data-admin-only]');
+  const demoRoleSwitcher = document.getElementById('demo-role-switcher');
 
   if (authNav) {
     authNav.hidden = !isLoggedIn;
@@ -587,13 +535,15 @@ function updateSidebarNav(isLoggedIn, role) {
     loginPrompt.style.display = '';
   }
 
-  // Show/hide admin-only nav items
-  adminNavItems.forEach(item => {
-    const show = isLoggedIn && role === 'admin';
-    item.hidden = !show;
-    item.classList.toggle('hidden', !show);
-    item.style.display = show ? '' : 'none';
-  });
+  // Build dynamic sidebar navigation based on role
+  if (isLoggedIn && authNav) {
+    buildSidebarNav(authNav, role);
+  }
+
+  // Render Demo Role Switcher (only for demo accounts)
+  if (isLoggedIn && demoRoleSwitcher) {
+    renderDemoRoleSwitcher(demoRoleSwitcher, role);
+  }
 
   // Update user info in sidebar
   if (isLoggedIn) {
@@ -607,13 +557,124 @@ function updateSidebarNav(isLoggedIn, role) {
         userAvatar.textContent = session.user.name.charAt(0).toUpperCase();
       }
       if (userRole) {
-        userRole.textContent = t(session.user.role === 'admin' ? 'roleAdmin' : 'roleStudent');
+        const roleLabels = {
+          student: t('roleStudent'),
+          advisor: t('roleAdvisor'),
+          counselor: t('roleCounselor'),
+          admin: t('roleAdmin')
+        };
+        userRole.textContent = roleLabels[session.user.role] || t('roleStudent');
       }
     }
   }
 
   // Update active nav item
   updateActiveNavItem();
+}
+
+/**
+ * Build sidebar navigation items based on user role
+ * @param {HTMLElement} authNav - Auth nav ul element
+ * @param {string} role - User role
+ */
+function buildSidebarNav(authNav, role) {
+  const navConfigs = {
+    student: [
+      { path: '/dashboard', icon: 'dashboard', label: 'navDashboard', fallback: 'Dashboard' },
+      { path: '/tasks', icon: 'tasks', label: 'navTasks', fallback: 'Tugas' },
+      { path: '/courses', icon: 'courses', label: 'navCourses', fallback: 'Mata Kuliah' },
+      { path: '/availability', icon: 'availability', label: 'navAvailability', fallback: 'Ketersediaan' },
+      { path: '/analysis', icon: 'analysis', label: 'navAnalysis', fallback: 'Analisis Beban' },
+      { path: '/calendar', icon: 'calendar', label: 'navCalendar', fallback: 'Kalender' },
+      { path: '/recommendations', icon: 'recommendations', label: 'navRecommendations', fallback: 'Rekomendasi' },
+      { path: '/history', icon: 'history', label: 'navHistory', fallback: 'Riwayat' },
+      { path: '/reflection', icon: 'reflection', label: 'navReflection', fallback: 'Refleksi Mingguan' }
+    ],
+    advisor: [
+      { path: '/advisor', icon: 'users', label: 'navAdvisorPortal', fallback: 'Portal Advisor' }
+    ],
+    counselor: [
+      { path: '/counselor', icon: 'calendar', label: 'navCounselorPortal', fallback: 'Portal Counselor' }
+    ],
+    admin: [
+      { path: '/admin', icon: 'admin', label: 'navAdminPortal', fallback: 'Portal Admin' }
+    ]
+  };
+
+  const items = navConfigs[role] || navConfigs.student;
+
+  authNav.innerHTML = items.map(item => `
+    <li>
+      <a href="#${item.path}" class="sidebar-link" data-nav="${item.path}" role="menuitem">
+        ${ICONS[item.icon] || ICONS.dashboard}
+        <span data-i18n="${item.label}">${item.fallback}</span>
+      </a>
+    </li>
+  `).join('');
+
+  translateDOM();
+}
+
+/**
+ * Render Demo Role Switcher widget in sidebar
+ * @param {HTMLElement} container - Demo role switcher container
+ * @param {string} currentRole - Current user role
+ */
+function renderDemoRoleSwitcher(container, currentRole) {
+  const session = getSession();
+  const demoEmails = ['student@demo.com', 'advisor@swbcs.demo', 'counselor@swbcs.demo', 'admin@swbcs.demo'];
+  const isDemo = session?.isDemo === true || !!session?.demoWorkspaceId || demoEmails.includes(session?.user?.email);
+
+  if (!isDemo) {
+    container.hidden = true;
+    container.style.display = 'none';
+    container.classList.add('hidden');
+    return;
+  }
+
+  const roles = [
+    { value: 'student', label: 'Mahasiswa Demo', fallback: 'Mahasiswa Demo' },
+    { value: 'advisor', label: 'Academic Advisor', fallback: 'Academic Advisor' },
+    { value: 'counselor', label: 'Counselor', fallback: 'Counselor' },
+    { value: 'admin', label: 'Student Support Admin', fallback: 'Student Support Admin' }
+  ];
+
+  container.hidden = false;
+  container.style.display = 'block';
+  container.classList.remove('hidden');
+  container.innerHTML = `
+    <label for="demo-role-select" class="demo-role-switcher-label" data-i18n="switchDemoRole">Ganti Peran Demo</label>
+    <select id="demo-role-select" class="demo-role-select">
+      ${roles.map(r => `
+        <option value="${r.value}" ${r.value === currentRole ? 'selected' : ''}>${r.fallback}</option>
+      `).join('')}
+    </select>
+  `;
+
+  const select = container.querySelector('#demo-role-select');
+  if (select) {
+    select.addEventListener('change', async (e) => {
+      const selectedRole = e.target.value;
+      if (selectedRole !== currentRole) {
+        const { switchDemoRole } = await import('./auth.js');
+        const { initStore } = await import('./store.js');
+        await switchDemoRole(selectedRole);
+        await initStore();
+
+        // Update sidebar nav before navigating so menu matches new role
+        updateSidebarNav(true, selectedRole);
+
+        // Navigate to default route for the new role
+        const defaultRoutes = {
+          'student': '/dashboard',
+          'advisor': '/advisor',
+          'counselor': '/counselor',
+          'admin': '/admin'
+        };
+        navigate(defaultRoutes[selectedRole] || '/dashboard');
+      }
+    });
+  }
 }
 
 /**
@@ -660,7 +721,9 @@ export function updateTopbarPageTitle() {
     '/recommendations': { key: 'navRecommendations', icon: 'recommendations' },
     '/history': { key: 'navHistory', icon: 'history' },
     '/reflection': { key: 'navReflection', icon: 'reflection' },
-    '/admin': { key: 'navAdmin', icon: 'admin' },
+    '/advisor': { key: 'navAdvisorPortal', icon: 'users' },
+    '/counselor': { key: 'navCounselorPortal', icon: 'calendar' },
+    '/admin': { key: 'navAdminPortal', icon: 'admin' },
     '/admin/users': { key: 'navAdmin', icon: 'admin' },
     '/admin/settings': { key: 'navAdmin', icon: 'admin' },
     '/admin/data': { key: 'navAdmin', icon: 'admin' },

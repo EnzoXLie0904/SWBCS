@@ -1999,6 +1999,7 @@
   width: 100%;
   max-width: 420px;
   padding: var(--space-8);
+  padding-top: 24px;
 }
 
 .auth-header {

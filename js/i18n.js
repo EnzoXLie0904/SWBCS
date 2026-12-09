@@ -23,6 +23,9 @@ const translations = {
     navReflection: 'Refleksi',
     navAdmin: 'Admin',
     navAbout: 'Tentang',
+    navAdvisorPortal: 'Portal Advisor',
+    navCounselorPortal: 'Portal Counselor',
+    navAdminPortal: 'Portal Admin',
 
     // Auth
     login: 'Masuk',
@@ -50,6 +53,21 @@ const translations = {
     resetError: 'Gagal mereset data',
     loginPrompt: 'Silakan masuk untuk mengakses dashboard',
     demoAdminLogin: 'Login sebagai Admin Demo',
+    quickDemoRoles: 'Masuk Cepat Demo (4 Peran)',
+    switchDemoRole: 'Ganti Peran Demo',
+    demoRoleSwitched: 'Berhasil masuk sebagai',
+    totalBookings: 'Total Booking',
+    activeSupportServices: 'Layanan Dukungan Aktif',
+    competencyPrograms: 'Program Kompetensi',
+    contentItems: 'Konten & Tips',
+    pendingConfirmation: 'Menunggu Konfirmasi',
+    confirmedBookings: 'Booking Terkonfirmasi',
+    studentsSharingData: 'Mahasiswa Berbagi Data',
+    totalRecommendations: 'Rekomendasi Terkirim',
+    totalStudentGoals: 'Target Mahasiswa',
+    portalUnderConstruction: 'Portal ringkasan aktif dan data lintas peran sudah tersinkronisasi.',
+    portalFullVersionNextPhase: 'Fitur manajemen lengkap untuk peran ini akan diaktifkan pada tahap berikutnya.',
+    backToStudentRole: 'Kembali ke Peran Mahasiswa',
 
     // Validation
     required: 'Wajib diisi',
@@ -890,6 +908,8 @@ const translations = {
     role: 'Peran',
     roleAdmin: 'Admin',
     roleStudent: 'Mahasiswa',
+    roleAdvisor: 'Academic Advisor',
+    roleCounselor: 'Counselor',
 
     // App full name for footer
     appFullName: 'SWBCS - Student Well-being Behavioral Competency Support System',
@@ -1054,6 +1074,11 @@ const translations = {
     footerLogin: 'Masuk',
     footerRegister: 'Daftar',
     copyrightYear: '2026',
+    button: 'Tombol',
+    profileUpdatedDesc: 'Profil Anda telah diperbarui dengan sukses',
+    summaryStats: 'Statistik Ringkasan',
+    total: 'Total',
+    workloadRatioFormula: '(Total Jam Tugas / Total Jam Tersedia) × 100%',
   },
 
   en: {
@@ -1074,6 +1099,9 @@ const translations = {
     navReflection: 'Reflection',
     navAdmin: 'Admin',
     navAbout: 'About',
+    navAdvisorPortal: 'Advisor Portal',
+    navCounselorPortal: 'Counselor Portal',
+    navAdminPortal: 'Admin Portal',
 
     // Auth
     login: 'Login',
@@ -1101,6 +1129,21 @@ const translations = {
     resetError: 'Failed to reset data',
     loginPrompt: 'Please sign in to access your dashboard',
     demoAdminLogin: 'Login as Demo Admin',
+    quickDemoRoles: 'Quick Demo Login (4 Roles)',
+    switchDemoRole: 'Switch Demo Role',
+    demoRoleSwitched: 'Switched to',
+    totalBookings: 'Total Bookings',
+    activeSupportServices: 'Active Support Services',
+    competencyPrograms: 'Competency Programs',
+    contentItems: 'Content & Tips',
+    pendingConfirmation: 'Pending Confirmation',
+    confirmedBookings: 'Confirmed Bookings',
+    studentsSharingData: 'Students Sharing Data',
+    totalRecommendations: 'Recommendations Sent',
+    totalStudentGoals: 'Student Goals',
+    portalUnderConstruction: 'Summary portal is active and cross-role data is synced.',
+    portalFullVersionNextPhase: 'Full management features for this role will be enabled in the next phase.',
+    backToStudentRole: 'Back to Student Role',
 
     // Validation
     required: 'Required',
@@ -1905,6 +1948,8 @@ const translations = {
     role: 'Role',
     roleAdmin: 'Admin',
     roleStudent: 'Student',
+    roleAdvisor: 'Academic Advisor',
+    roleCounselor: 'Counselor',
 
     // App full name for footer
     appFullName: 'SWBCS - Student Well-being & Behavioral Competency Support System',
@@ -2085,6 +2130,11 @@ const translations = {
     footerLogin: 'Login',
     footerRegister: 'Register',
     copyrightYear: '2026',
+    button: 'Button',
+    profileUpdatedDesc: 'Your profile has been updated successfully',
+    summaryStats: 'Summary Statistics',
+    total: 'Total',
+    workloadRatioFormula: '(Total Task Hours / Total Available Hours) × 100%',
   }
 };
 

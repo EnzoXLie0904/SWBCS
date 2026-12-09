@@ -4,7 +4,7 @@
  * Includes collision scenario and 150% ratio scenario
  */
 
-import { studentRepo, courseRepo, taskRepo, availabilityRepo, workloadReportRepo, reflectionRepo, settingsRepo } from '../store.js';
+import { studentRepo, courseRepo, taskRepo, availabilityRepo, workloadReportRepo, reflectionRepo, settingsRepo, goalRepo, supportResourceRepo, bookingRepo, shareRepo, advisorRecRepo, programRepo, contentRepo, notificationRepo } from '../store.js';
 import { generateId } from '../storage.js';
 import { generateSalt, hashPassword } from '../utils/crypto.js';
 import { addDays, addHours, startOfDay, endOfDay, formatForDateTimeLocal } from '../utils/date.js';
@@ -80,7 +80,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 4,
       actualHours: 0,
       priority: 'high',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 50000
     },
     {
       studentId,
@@ -91,7 +92,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 5,
       actualHours: 1,
       priority: 'high',
-      status: 'In Progress'
+      status: 'In Progress',
+      fundsNeeded: 75000
     },
     {
       studentId,
@@ -102,7 +104,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 6,
       actualHours: 0,
       priority: 'medium',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 150000
     },
 
     // CS201 tasks
@@ -115,7 +118,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 5,
       actualHours: 0,
       priority: 'high',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 0
     },
     {
       studentId,
@@ -126,7 +130,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 4,
       actualHours: 0,
       priority: 'medium',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 50000
     },
 
     // MAT101 tasks - COLLISION with CS101 task 2 (both due day 3)
@@ -139,7 +144,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 4,
       actualHours: 0,
       priority: 'high',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 75000
     },
     {
       studentId,
@@ -150,7 +156,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 3,
       actualHours: 0,
       priority: 'medium',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 0
     },
 
     // ENG101 tasks - COLLISION with CS201 task 2 (both due day 5)
@@ -163,7 +170,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 3,
       actualHours: 0,
       priority: 'medium',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 50000
     },
     {
       studentId,
@@ -174,7 +182,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 3,
       actualHours: 0,
       priority: 'low',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 0
     },
 
     // PHY101 tasks
@@ -187,7 +196,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 5,
       actualHours: 2,
       priority: 'high',
-      status: 'In Progress'
+      status: 'In Progress',
+      fundsNeeded: 150000
     },
 
     // Overdue task
@@ -200,7 +210,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 2,
       actualHours: 0,
       priority: 'high',
-      status: 'Not Started'
+      status: 'Not Started',
+      fundsNeeded: 0
     },
 
     // Completed task
@@ -213,7 +224,8 @@ export async function loadSampleData(studentId) {
       estimatedHours: 2,
       actualHours: 2,
       priority: 'low',
-      status: 'Completed'
+      status: 'Completed',
+      fundsNeeded: 0
     }
   ];
 
@@ -370,6 +382,271 @@ export async function loadSampleData(studentId) {
     language: 'id'
   });
 
+  // 10. Seed 8 new SWBCS repositories
+  // 10a. goalRepo (3 self-development goals)
+  const goals = [
+    {
+      studentId,
+      title: 'Meningkatkan Manajemen Waktu',
+      category: 'productivity',
+      targetProgress: 100,
+      currentProgress: 35,
+      status: 'active',
+      targetDate: formatForDateTimeLocal(addDays(today, 30)),
+      notes: 'Fokus pada Pomodoro dan time-blocking setiap hari',
+      updatedAt: new Date().toISOString()
+    },
+    {
+      studentId,
+      title: 'Menguasai Struktur Data Lanjutan',
+      category: 'academic',
+      targetProgress: 100,
+      currentProgress: 70,
+      status: 'active',
+      targetDate: formatForDateTimeLocal(addDays(today, 60)),
+      notes: 'Tree, Graph, Dynamic Programming - target latihan 5 soal/minggu',
+      updatedAt: new Date().toISOString()
+    },
+    {
+      studentId,
+      title: 'Menyelesaikan Project Portfolio',
+      category: 'career',
+      targetProgress: 100,
+      currentProgress: 100,
+      status: 'completed',
+      targetDate: formatForDateTimeLocal(addDays(today, -10)),
+      notes: 'Portfolio website + 3 project showcase sudah selesai',
+      updatedAt: new Date(addDays(today, -10).getTime()).toISOString()
+    }
+  ];
+  for (const goal of goals) {
+    goalRepo.create(goal);
+  }
+
+  // 10b. supportResourceRepo (4 campus services) - prevent duplicates
+  if (supportResourceRepo.getAll().length === 0) {
+    const supportResources = [
+      {
+        name: 'Konseling Mahasiswa',
+        category: 'counseling',
+        description: 'Layanan konseling psikologis dan dukungan kesehatan mental untuk mahasiswa',
+        contact: 'konseling@binus.ac.id / 021-5345830 ext. 1234',
+        schedule: 'Senin-Jumat, 08:00-16:00 WIB',
+        location: 'Gedung A, Lantai 2, Ruang 201',
+        isActive: true
+      },
+      {
+        name: 'Bimbingan Akademik',
+        category: 'academic_advising',
+        description: 'Bimbingan pemilihan mata kuliah, perencanaan studi, dan masalah akademik',
+        contact: 'bimbingan@binus.ac.id / 021-5345830 ext. 1235',
+        schedule: 'Senin-Kamis, 09:00-15:00 WIB',
+        location: 'Gedung B, Lantai 1, Ruang 105',
+        isActive: true
+      },
+      {
+        name: 'Pusat Karier & Kompetensi',
+        category: 'career',
+        description: 'Pelatihan soft skill, career fair, magang, dan penyediaan lowongan kerja',
+        contact: 'career@binus.ac.id / 021-5345830 ext. 1236',
+        schedule: 'Senin-Jumat, 08:30-17:00 WIB',
+        location: 'Gedung C, Lantai 3, Ruang 310',
+        isActive: true
+      },
+      {
+        name: 'Layanan Kesehatan Kampus',
+        category: 'health',
+        description: 'Pemeriksaan kesehatan dasar, first aid, dan rujukan ke rumah sakit mitra',
+        contact: 'klinik@binus.ac.id / 021-5345830 ext. 1237',
+        schedule: 'Senin-Jumat, 08:00-16:00 WIB; Sabtu, 08:00-12:00 WIB',
+        location: 'Gedung D, Lantai Dasar, Klinik Kampus',
+        isActive: true
+      }
+    ];
+    for (const resource of supportResources) {
+      supportResourceRepo.create(resource);
+    }
+  }
+
+  // Get created support resources for booking reference
+  const createdResources = supportResourceRepo.getActive();
+
+  // 10c. bookingRepo (2 bookings for demo student)
+  const bookings = [
+    {
+      studentId,
+      resourceId: createdResources[0]?.id || 'resource-1',
+      counselorId: 'demo-counselor',
+      status: 'pending_admin',
+      verifiedNim: studentId,
+      preferredDate: formatForDateTimeLocal(addDays(today, 2)).split('T')[0],
+      preferredTime: '10:00',
+      topic: 'Konseling stres akademik semester ini',
+      counselorNote: '',
+      confirmedSchedule: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      studentId,
+      resourceId: createdResources[2]?.id || 'resource-3',
+      counselorId: 'demo-counselor',
+      status: 'confirmed',
+      verifiedNim: studentId,
+      preferredDate: formatForDateTimeLocal(addDays(today, 5)).split('T')[0],
+      preferredTime: '14:00',
+      topic: 'Konsultasi karir & persiapan magang',
+      counselorNote: 'Sebaikkan persiapkan CV dan portfolio sebelum sesi',
+      confirmedSchedule: formatForDateTimeLocal(addDays(today, 5)).replace('T', ' '),
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  ];
+  for (const booking of bookings) {
+    bookingRepo.create(booking);
+  }
+
+  // 10d. shareRepo (1 default config via upsertForStudent)
+  shareRepo.upsertForStudent(studentId, {
+    advisorId: 'demo-advisor',
+    shareWorkload: true,
+    shareGoals: true,
+    shareCheckIn: false
+  });
+
+  // 10e. advisorRecRepo (2 recommendations from demo-advisor)
+  const advisorRecs = [
+    {
+      studentId,
+      advisorId: 'demo-advisor',
+      advisorName: 'Dr. Budi Santoso',
+      type: 'academic',
+      title: 'Ambil Mata Kuliah Elektif: Machine Learning Dasar',
+      description: 'Sangat direkomendasikan untuk memperkuat profil akademik sebelum magang. Cocok dengan minatmu di AI.',
+      priority: 'high',
+      resourceId: null,
+      status: 'active',
+      createdAt: new Date().toISOString()
+    },
+    {
+      studentId,
+      advisorId: 'demo-advisor',
+      advisorName: 'Dr. Budi Santoso',
+      type: 'resource',
+      title: 'Manfaatkan Layanan Pusat Karier untuk Magang',
+      description: 'Pusat Karier & Kompetensi sedang membuka pendaftaran magang di 20+ perusahaan mitra. Daftar sebelum batas akhir.',
+      priority: 'high',
+      resourceId: createdResources[2]?.id || 'resource-3',
+      status: 'active',
+      createdAt: new Date().toISOString()
+    }
+  ];
+  for (const rec of advisorRecs) {
+    advisorRecRepo.create(rec);
+  }
+
+  // 10f. programRepo (3 competency programs) - prevent duplicates
+  if (programRepo.getAll().length === 0) {
+    const programs = [
+      {
+        title: 'Workshop Manajemen Waktu Efektif',
+        competencyArea: 'Self Management',
+        schedule: 'Setiap Rabu, 13:00-15:00 WIB (4 minggu)',
+        format: 'hybrid',
+        description: 'Teknik Pomodoro, Time-blocking, Prioritasi Eisenhower Matrix, dan tools digital (Notion, Google Calendar).',
+        isActive: true
+      },
+      {
+        title: 'Komunikasi Efektif di Tempat Kerja',
+        competencyArea: 'Communication',
+        schedule: 'Setiap Kamis, 14:00-16:00 WIB (3 minggu)',
+        format: 'offline',
+        description: 'Public speaking, business writing, negosiasi, dan presentasi persuasif. Dilengkapi simulasi role-play.',
+        isActive: true
+      },
+      {
+        title: 'Persiapan Karier & Wawancara Kerja',
+        competencyArea: 'Career Readiness',
+        schedule: 'Sabtu, 09:00-12:00 WIB (2 sesi intensif)',
+        format: 'online',
+        description: 'Resume building, LinkedIn optimization, STAR method untuk wawancara, dan mock interview dengan HR praktisi.',
+        isActive: true
+      }
+    ];
+    for (const program of programs) {
+      programRepo.create(program);
+    }
+  }
+
+  // 10g. contentRepo (4 contents: 3 tips, 1 announcement) - prevent duplicates
+  if (contentRepo.getAll().length === 0) {
+    const contents = [
+      {
+        type: 'tip',
+        title: 'Tips: Gunakan Aturan 2 Menit',
+        body: 'Jika tugas bisa diselesaikan < 2 menit (mis. balas email singkat, filing dokumen), kerjakan SEKARANG JUGA. Jangan tumpuk di to-do list.',
+        isActive: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        type: 'tip',
+        title: 'Tips: Time-Blocking Harian',
+        body: 'Alokasikan blok waktu khusus untuk deep work (mis. 09:00-11:00), shallow work (email, admin), dan istirahat. Lindungi blok deep work dari gangguan.',
+        isActive: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        type: 'tip',
+        title: 'Tips: Review Mingguan 15 Menit',
+        body: 'Setiap Jumat sore, luangkan 15 menit: (1) catat pencapaian, (2) evaluasi estimasi vs realisasi, (3) rencanakan 3 prioritas minggu depan.',
+        isActive: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        type: 'announcement',
+        title: 'Pengumuman: Pendaftaran Magang Batch 2 Dibuka',
+        body: 'Pusat Karier & Kompetensi membuka pendaftaran program magang Batch 2 periode Juli-Desember 2025. Lebih dari 25 perusahaan mitra. Batas pendaftaran: 30 Juni 2025. Info lengkap di career.binus.ac.id',
+        isActive: true,
+        createdAt: new Date().toISOString()
+      }
+    ];
+    for (const content of contents) {
+      contentRepo.create(content);
+    }
+  }
+
+  // 10h. notificationRepo (3 notifications for demo student)
+  const notifications = [
+    {
+      userId: studentId,
+      type: 'reminder',
+      title: 'Deadline Besok: Tugas 2 Kontrol Aliran',
+      message: 'Tugas CS101 "Kontrol Aliran (if/else)" jatuh tempo besok. Estimasi 5 jam. Mulai sekarang untuk menghindari rush!',
+      isRead: false,
+      createdAt: new Date().toISOString()
+    },
+    {
+      userId: studentId,
+      type: 'tip',
+      title: 'Tips Mingguan: Review 15 Menit',
+      message: 'Luangkan 15 menit hari ini untuk review mingguan: catat pencapaian, evaluasi estimasi, rencanakan 3 prioritas minggu depan.',
+      isRead: false,
+      createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+    },
+    {
+      userId: studentId,
+      type: 'booking',
+      title: 'Booking Dikonfirmasi: Konsultasi Karir',
+      message: 'Booking dengan Pusat Karier & Kompetensi untuk "Konsultasi karir & persiapan magang" telah dikonfirmasi pada 5 hari lagi pukul 14:00.',
+      isRead: true,
+      readAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+    }
+  ];
+  for (const notification of notifications) {
+    notificationRepo.create(notification);
+  }
+
   console.log('[SeedData] Sample data loaded successfully');
   console.log('[SeedData] Scenarios created:');
   console.log('  - 150% ratio (18h tasks / 12h available) -> HIGH');
@@ -403,6 +680,22 @@ async function clearStudentData(studentId) {
   // Delete reflections
   const reflections = reflectionRepo.getByStudent(studentId);
   reflections.forEach(r => reflectionRepo.delete(r.id || r.reflectionId));
+
+  // Delete SWBCS new repositories
+  const goals = goalRepo.getByStudent(studentId);
+  goals.forEach(g => goalRepo.delete(g.id));
+
+  const bookings = bookingRepo.getByStudent(studentId);
+  bookings.forEach(b => bookingRepo.delete(b.id));
+
+  const share = shareRepo.getByStudent(studentId);
+  if (share) shareRepo.delete(share.id);
+
+  const advisorRecs = advisorRecRepo.getByStudent(studentId);
+  advisorRecs.forEach(r => advisorRecRepo.delete(r.id));
+
+  const notifications = notificationRepo.getByUser(studentId);
+  notifications.forEach(n => notificationRepo.delete(n.id));
 }
 
 /**
@@ -416,6 +709,14 @@ export function resetAllData() {
   workloadReportRepo.clear();
   reflectionRepo.clear();
   settingsRepo.clear();
+  goalRepo.clear();
+  supportResourceRepo.clear();
+  bookingRepo.clear();
+  shareRepo.clear();
+  advisorRecRepo.clear();
+  programRepo.clear();
+  contentRepo.clear();
+  notificationRepo.clear();
   console.log('[SeedData] All data reset');
 }
 
@@ -538,6 +839,14 @@ export function exportSampleData(studentId) {
     availability: availabilityRepo.getByStudent(studentId),
     workloadReports: workloadReportRepo.getByStudent(studentId),
     reflections: reflectionRepo.getByStudent(studentId),
-    settings: settingsRepo.getAll()
+    settings: settingsRepo.getAll(),
+    goals: goalRepo.getByStudent(studentId),
+    supportResources: supportResourceRepo.getActive(),
+    bookings: bookingRepo.getByStudent(studentId),
+    shares: shareRepo.getByStudent(studentId) ? [shareRepo.getByStudent(studentId)] : [],
+    advisorRecs: advisorRecRepo.getByStudent(studentId),
+    programs: programRepo.getActive(),
+    contents: contentRepo.getByType('tip').concat(contentRepo.getByType('announcement')),
+    notifications: notificationRepo.getByUser(studentId)
   };
 }
