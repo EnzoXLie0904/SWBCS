@@ -39,10 +39,12 @@ export async function render(container, route) {
         <div class="landing-nav-right">
           <a href="#/login" class="btn btn-ghost btn-sm" data-nav="/login">${t('login')}</a>
           <a href="#/register" class="btn btn-primary btn-sm" data-nav="/register">${t('register')}</a>
-          <button class="btn btn-ghost btn-icon btn-sm" data-action="toggle-theme" aria-label="Toggle dark mode" data-theme-icon>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <button class="btn btn-ghost btn-icon btn-sm" data-action="toggle-theme" aria-label="Toggle theme" data-theme-icon>
+            ${document.documentElement.getAttribute('data-theme') === 'light'
+              ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+              : '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'}
           </button>
-          <button class="btn btn-ghost btn-icon btn-sm" data-action="toggle-lang" aria-label="Toggle language" data-lang-display>ID</button>
+          <button class="btn btn-ghost btn-sm landing-lang-btn" data-action="toggle-lang" aria-label="Toggle language" data-lang-display>${t('navTasks') === 'Tasks' ? 'EN' : 'ID'}</button>
         </div>
       </div>
     </header>
@@ -53,7 +55,9 @@ export async function render(container, route) {
         <!-- Left: Content -->
         <div class="hero-content">
           <span class="hero-eyebrow">${t('landingHeroEyebrow')}</span>
-          <h1 id="hero-title" class="hero-title">${t('landingHeroTitle')}</h1>
+          <h1 id="hero-title" class="hero-title">${String(t('landingHeroTitle'))
+            .replace(/(academic workload)/i, '<span class="hero-highlight">$1</span>')
+            .replace(/(beban akademik)/i, '<span class="hero-highlight">$1</span>')}</h1>
           <p class="hero-description">${t('landingHeroDesc')}</p>
           <div class="hero-actions">
             <a href="#/register" class="btn btn-primary btn-lg" data-nav="/register">
@@ -309,22 +313,11 @@ function addEventListeners(container) {
     });
   });
 
-  // Theme toggle
-  container.querySelector('[data-action="toggle-theme"]')?.addEventListener('click', () => {
-    import('../ui.js').then(({ toggleTheme }) => {
-      toggleTheme();
-      // Update theme icons globally
-      import('../app.js').then(({ updateThemeIcons }) => updateThemeIcons());
-    });
-  });
+  // Theme toggle ditangani secara global oleh js/app.js
 
-  // Language toggle
+  // Language toggle ditangani secara global oleh js/app.js; re-render landing setelah bahasa diperbarui
   container.querySelector('[data-action="toggle-lang"]')?.addEventListener('click', () => {
-    import('../i18n.js').then(({ toggleLanguage, updateLanguageDisplay, translateDOM }) => {
-      toggleLanguage();
-      updateLanguageDisplay();
-      translateDOM();
-    });
+    setTimeout(() => render(container, { path: '/' }), 0);
   });
 }
 
