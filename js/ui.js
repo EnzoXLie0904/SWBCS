@@ -94,11 +94,29 @@ function removeToast(toast) {
 
 /**
  * Show confirmation dialog
- * @param {Object} options - Dialog options
+ * Can be called with either:
+ * - confirmDialog(message, title) - positional args (legacy)
+ * - confirmDialog({ title, message, confirmText, cancelText, type }) - options object
  * @returns {Promise<boolean>} User confirmed
  */
-export function confirmDialog(options) {
+export function confirmDialog(messageOrOptions, titleOrUndefined) {
   return new Promise((resolve) => {
+    let options;
+
+    // Support both positional args (message, title) and options object
+    if (typeof messageOrOptions === 'object' && messageOrOptions !== null) {
+      options = messageOrOptions;
+    } else {
+      // Legacy: confirmDialog(message, title)
+      options = {
+        title: titleOrUndefined || 'Confirm',
+        message: messageOrOptions || 'Are you sure?',
+        confirmText: 'Confirm',
+        cancelText: 'Cancel',
+        type: 'warning'
+      };
+    }
+
     const {
       title = 'Confirm',
       message = 'Are you sure?',
@@ -259,6 +277,7 @@ export function promptDialog(options) {
 
 /**
  * Show modal with custom content
+ * Supports both legacy API (content) and extended API (body, actions, onAction)
  * @param {Object} options - Modal options
  * @returns {Promise<HTMLElement>} Modal element
  */
@@ -266,14 +285,37 @@ export function showModal(options) {
   return new Promise((resolve) => {
     const {
       title = '',
-      content = '',
-      size = 'md', // sm, md, lg, xl, full
+      content = '',           // Legacy: raw HTML content for modal-body
+      body = '',              // Extended: form/body HTML content
+      size = 'md',            // sm, md, lg, xl, full
       showClose = true,
-      onClose = null
+      onClose = null,
+      actions = [],           // Extended: array of {label, action, variant, data}
+      onAction = null         // Extended: callback(action, data)
     } = options;
+
+    // Use body if provided (extended API), otherwise fall back to content (legacy)
+    const modalBody = body || content;
 
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
+
+    // Build footer with actions if provided
+    let footerHtml = '';
+    if (actions.length > 0) {
+      footerHtml = `
+        <div class="modal-footer">
+          ${actions.map(action => `
+            <button class="btn btn-${action.variant || 'secondary'}"
+                    data-action="${escapeHtml(action.action)}"
+                    ${action.data ? `data-action-data='${escapeHtml(JSON.stringify(action.data))}'` : ''}>
+              ${escapeHtml(action.label)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
     overlay.innerHTML = `
       <div class="modal modal-${size}">
         ${title ? `
@@ -281,12 +323,12 @@ export function showModal(options) {
           <h3 class="modal-title">${escapeHtml(title)}</h3>
           ${showClose ? '<button class="modal-close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>' : ''}
         </div>` : ''}
-        <div class="modal-body">${content}</div>
+        <div class="modal-body">${modalBody}</div>
+        ${footerHtml}
       </div>
     `;
 
     const modal = overlay.querySelector('.modal');
-    const closeBtn = overlay.querySelector('.modal-close');
 
     const close = () => {
       overlay.classList.remove('open');
@@ -294,14 +336,43 @@ export function showModal(options) {
       if (onClose) onClose();
     };
 
+    // Handle close button
+    const closeBtn = overlay.querySelector('.modal-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', close);
     }
 
+    // Handle action buttons
+    if (actions.length > 0 && onAction) {
+      overlay.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const action = e.currentTarget.dataset.action;
+          let data = null;
+          try {
+            data = e.currentTarget.dataset.actionData ? JSON.parse(e.currentTarget.dataset.actionData) : null;
+          } catch (err) {
+            data = null;
+          }
+          const result = await onAction(action, data);
+          // Only close modal if onAction doesn't return false (e.g., validation failed)
+          if (result !== false && action !== 'close') {
+            close();
+          }
+        });
+      });
+    } else if (actions.length > 0) {
+      // If no onAction, just close on any action button click
+      overlay.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => close());
+      });
+    }
+
+    // Close on overlay click
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) close();
     });
 
+    // Close on Escape
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
         close();
@@ -336,10 +407,10 @@ export function closeAllModals() {
 export function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
 

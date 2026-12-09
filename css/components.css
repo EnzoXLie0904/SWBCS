@@ -141,10 +141,8 @@
   }
 }
 
-/* --- App Shell: Sidebar --- */
-.app-sidebar {
-  overflow-x: hidden;
-}
+/* --- App Shell: Sidebar Components --- */
+/* Layout is in shell.css; these are component styles only */
 
 .sidebar-header {
   height: var(--topbar-height);
@@ -180,9 +178,7 @@
 }
 
 .sidebar-nav {
-  flex: 1;
   padding: var(--space-3) var(--space-3) var(--space-4);
-  overflow-y: auto;
 }
 
 .sidebar-nav-list {
@@ -246,12 +242,11 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* --- App Shell: Login Prompt --- */
+/* --- App Shell: Login Prompt (used in public shell) --- */
 .login-prompt {
   padding: var(--space-4);
   background: var(--color-accent-light);
   border-radius: var(--radius-lg);
-  margin-top: auto;
   border: 1px solid var(--color-border);
   text-align: center;
 }
@@ -519,6 +514,18 @@
   background: var(--color-high-bg);
   color: var(--color-high);
   border: 1px solid var(--color-high-border);
+}
+
+.badge-urgent {
+  background: var(--color-high-bg);
+  color: var(--color-high);
+  border: 1px solid var(--color-high-border);
+  animation: pulse-urgent 2s infinite;
+}
+
+@keyframes pulse-urgent {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-high); }
+  50% { box-shadow: 0 0 0 6px transparent; }
 }
 
 .badge-neutral {

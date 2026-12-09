@@ -1,5 +1,5 @@
 /**
- * AOEWS Router
+ * SWBCS Router
  * Hash-based SPA router with route guards
  * Features: try/catch/finally, 8-second timeout, error card, logging
  * Shell switching: rebuilds root when layout type changes (public vs auth)
@@ -216,7 +216,7 @@ function buildShell(layoutType) {
                 <path d="M9 11l3 3L22 4"></path>
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
               </svg>
-              <span>AOEWS</span>
+              <span>SWBCS</span>
             </a>
             <nav class="public-header-menu" aria-label="Main navigation">
               <button
@@ -248,7 +248,7 @@ function buildShell(layoutType) {
         <!-- Public Footer -->
         <footer class="public-footer" role="contentinfo">
           <div class="public-footer-inner">
-            <p>&copy; <span id="copyright-year-public"></span> AOEWS - Academic Overload Early Warning System</p>
+            <p>&copy; <span id="copyright-year-public"></span> SWBCS - Student Well-being & Behavioral Competency Support System</p>
             <nav class="public-footer-links" aria-label="Footer navigation">
               <a href="#/about" class="public-footer-link" data-nav="/about" data-i18n="navAbout">About</a>
               <a href="#/login" class="public-footer-link" data-nav="/login" data-i18n="login">Login</a>
@@ -269,7 +269,7 @@ function buildShell(layoutType) {
           <div class="sidebar-header">
             <a href="#/dashboard" class="sidebar-logo" data-nav="/dashboard" aria-label="Go to dashboard">
               ${ICONS.logo}
-              <span>AOEWS</span>
+              <span>SWBCS</span>
             </a>
           </div>
 
@@ -347,33 +347,33 @@ function buildShell(layoutType) {
                 </a>
               </li>
             </ul>
-
-            <!-- User Menu -->
-            <div id="user-menu" class="sb-user" style="display: none;" role="region" aria-label="User menu">
-              <div class="sb-user-row">
-                <span id="user-avatar" class="sb-avatar" aria-hidden="true"></span>
-                <div class="sb-user-info" style="min-width: 0;">
-                  <strong id="user-name"></strong>
-                  <small id="user-role"></small>
-                </div>
-                <button type="button" class="sb-icon-btn" data-action="logout" aria-label="Keluar" title="Keluar">
-                  ${ICONS.logout.replace('width="20" height="20"', 'width="18" height="18"')}
-                </button>
-              </div>
-              <div class="sb-user-actions">
-                <button type="button" class="btn btn-sm btn-secondary" data-action="load-sample" title="${t('sampleDataShort')}">${t('sampleDataShort')}</button>
-                <button type="button" class="btn btn-sm" data-action="reset-data" title="${t('resetShort')}">${t('resetShort')}</button>
-              </div>
-            </div>
-
-            <div id="login-prompt" class="login-prompt" style="display: none;">
-              <p data-i18n="loginPrompt">Sign in to access your dashboard</p>
-              <div class="login-prompt-actions">
-                <a href="#/login" class="btn btn-primary btn-sm btn-block" data-nav="/login" data-i18n="login">Masuk</a>
-                <a href="#/register" class="btn btn-secondary btn-sm btn-block" data-nav="/register" data-i18n="register">Daftar</a>
-              </div>
-            </div>
           </nav>
+
+          <!-- User Menu (direct child of .app-sidebar for margin-top: auto) -->
+          <div id="user-menu" class="sb-user hidden" role="region" aria-label="User menu">
+            <div class="sb-user-row">
+              <span id="user-avatar" class="sb-avatar" aria-hidden="true"></span>
+              <div class="sb-user-info" style="min-width: 0;">
+                <strong id="user-name"></strong>
+                <small id="user-role"></small>
+              </div>
+              <button type="button" class="sb-icon-btn" data-action="logout" aria-label="Keluar" title="Keluar">
+                ${ICONS.logout.replace('width="20" height="20"', 'width="18" height="18"')}
+              </button>
+            </div>
+            <div class="sb-user-actions">
+              <button type="button" class="btn btn-sm btn-secondary" data-action="load-sample" title="${t('sampleDataShort')}">${t('sampleDataShort')}</button>
+              <button type="button" class="btn btn-sm" data-action="reset-data" title="${t('resetShort')}">${t('resetShort')}</button>
+            </div>
+          </div>
+
+          <div id="login-prompt" class="login-prompt hidden">
+            <p data-i18n="loginPrompt">Sign in to access your dashboard</p>
+            <div class="login-prompt-actions">
+              <a href="#/login" class="btn btn-primary btn-sm btn-block" data-nav="/login" data-i18n="login">Masuk</a>
+              <a href="#/register" class="btn btn-secondary btn-sm btn-block" data-nav="/register" data-i18n="register">Daftar</a>
+            </div>
+          </div>
         </aside>
 
         <!-- App Column (Topbar + Main + Footer) -->
@@ -383,9 +383,9 @@ function buildShell(layoutType) {
             <div class="app-topbar-inner">
               <!-- Left: Logo + hamburger (mobile) OR Page title (desktop) -->
               <div class="topbar-start">
-                <a href="#/dashboard" class="topbar-logo" data-nav="/dashboard" aria-label="AOEWS - Dashboard">
+                <a href="#/dashboard" class="topbar-logo" data-nav="/dashboard" aria-label="SWBCS - Dashboard">
                   ${ICONS.logo}
-                  <span class="topbar-logo-text">AOEWS</span>
+                  <span class="topbar-logo-text">SWBCS</span>
                 </a>
                 <button
                   class="topbar-menu"
@@ -433,8 +433,6 @@ function buildShell(layoutType) {
               <p class="app-footer-disclaimer" data-i18n="disclaimer"></p>
               <nav class="app-footer-links" aria-label="Footer navigation">
                 <a href="#/about" class="app-footer-link" data-nav="/about" data-i18n="navAbout"></a>
-                <span class="app-footer-separator" aria-hidden="true">·</span>
-                <a href="#/about" class="app-footer-link" data-nav="/about" data-i18n="disclaimer"></a>
                 <span class="app-footer-separator" aria-hidden="true">·</span>
                 <span class="app-footer-version"><span data-i18n="version"></span> <span id="app-version">1.0.0</span></span>
                 <span class="app-footer-separator" aria-hidden="true">·</span>
@@ -488,6 +486,11 @@ function applyShell(route) {
       setupUserMenuEvents();
     }
   }
+
+  // Mark root when on landing page to hide public shell header/footer
+  const isLanding = route.path === '/';
+  root.dataset.page = isLanding ? 'landing' : '';
+
   return false;
 }
 
@@ -564,21 +567,32 @@ function updateSidebarNav(isLoggedIn, role) {
   const adminNavItems = document.querySelectorAll('[data-admin-only]');
 
   if (authNav) {
-    authNav.style.display = isLoggedIn ? '' : 'none';
+    authNav.hidden = !isLoggedIn;
+    authNav.classList.toggle('hidden', !isLoggedIn);
+    authNav.style.display = '';
   }
   if (publicNav) {
-    publicNav.style.display = isLoggedIn ? 'none' : '';
+    publicNav.hidden = isLoggedIn;
+    publicNav.classList.toggle('hidden', isLoggedIn);
+    publicNav.style.display = '';
   }
   if (userMenu) {
-    userMenu.style.display = isLoggedIn ? 'flex' : 'none';
+    userMenu.hidden = !isLoggedIn;
+    userMenu.classList.toggle('hidden', !isLoggedIn);
+    userMenu.style.display = '';
   }
   if (loginPrompt) {
-    loginPrompt.style.display = isLoggedIn ? 'none' : 'flex';
+    loginPrompt.hidden = isLoggedIn;
+    loginPrompt.classList.toggle('hidden', isLoggedIn);
+    loginPrompt.style.display = '';
   }
 
   // Show/hide admin-only nav items
   adminNavItems.forEach(item => {
-    item.style.display = (isLoggedIn && role === 'admin') ? '' : 'none';
+    const show = isLoggedIn && role === 'admin';
+    item.hidden = !show;
+    item.classList.toggle('hidden', !show);
+    item.style.display = show ? '' : 'none';
   });
 
   // Update user info in sidebar

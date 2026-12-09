@@ -1,5 +1,5 @@
 /**
- * AOEWS Application Bootstrap
+ * SWBCS Application Bootstrap
  * Initializes all core systems and starts the app
  */
 
@@ -25,7 +25,7 @@ window.addEventListener('unhandledrejection', (event) => {
  * Initialize application
  */
 export async function initApp() {
-  console.log('[App] Initializing AOEWS...');
+  console.log('[App] Initializing SWBCS...');
 
   try {
     // 1. Initialize core systems
@@ -60,7 +60,7 @@ export async function initApp() {
     // 9. Announce app ready
     announceAppReady();
 
-    console.log('[App] AOEWS initialized successfully');
+    console.log('[App] SWBCS initialized successfully');
 
     // Dispatch custom event for views to listen
     window.dispatchEvent(new CustomEvent('app:ready'));
@@ -460,7 +460,7 @@ function checkStorageQuota() {
 function announceAppReady() {
   const liveRegion = document.getElementById('live-region');
   if (liveRegion) {
-    liveRegion.textContent = 'AOEWS loaded successfully';
+    liveRegion.textContent = 'SWBCS loaded successfully';
   }
 }
 
@@ -518,7 +518,7 @@ if (document.readyState === 'loading') {
 setupOnlineStatus();
 
 // Export for global access
-window.AOEWS = {
+window.SWBCS = {
   initApp,
   getAppVersion,
   isDemoMode,

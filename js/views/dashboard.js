@@ -1,5 +1,5 @@
 /**
- * AOEWS Dashboard View
+ * SWBCS Dashboard View
  * Clean rebuild with dash- prefixed classes
  * Gauge, stat cards, bar chart, deadline list, collision banner, top recommendation, quick-add task
  */

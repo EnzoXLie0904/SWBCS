@@ -1,0 +1,652 @@
+/* ==========================================================================
+   AOEWS Availability Page Styles
+   Scoped under .availability-page to avoid conflicts
+   ========================================================================== */
+
+/* --- Page Header --- */
+.availability-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.availability-page .page-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.availability-page .page-subtitle {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  line-height: var(--leading-normal);
+}
+
+/* --- Stats Cards (3 cards at top) --- */
+.availability-page .stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  .availability-page .stats-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Force horizontal layout for stat-card (override any global .stat-card column layout) */
+.availability-page .stat-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.availability-page .stat-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.availability-page .stat-card-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.availability-page .stat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.availability-page .stat-card-value {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.availability-page .stat-card-label {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  margin: 0;
+  display: block;
+}
+
+/* --- Weekly Template Card --- */
+.availability-page .template-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.availability-page .template-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.availability-page .template-card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+/* Hide the total badge in header (duplicate) */
+.availability-page .template-total-badge {
+  display: none;
+}
+
+/* 7-column horizontal grid for days */
+.availability-page .template-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1024px) {
+  .availability-page .template-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .availability-page .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Day input card */
+.availability-page .day-input-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.availability-page .day-input-card .day-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.availability-page .day-input-card .day-input-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.availability-page .day-input-card .form-input {
+  width: 100%;
+  height: 38px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 8px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  /* Remove browser spinner buttons */
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+  appearance: none;
+}
+
+.availability-page .day-input-card .form-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Remove spinner buttons for webkit browsers */
+.availability-page .day-input-card .form-input::-webkit-inner-spin-button,
+.availability-page .day-input-card .form-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Remove spinner for Firefox */
+.availability-page .day-input-card .form-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.availability-page .day-input-card .day-unit {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+/* Color scheme for inputs in dark/light mode - fixes native date picker & spinner colors */
+@media (prefers-color-scheme: dark) {
+  .availability-page input {
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .availability-page input {
+    color-scheme: light;
+  }
+}
+
+/* Explicit support for [data-theme] attribute if used */
+[data-theme="dark"] .availability-page input {
+  color-scheme: dark;
+}
+
+[data-theme="light"] .availability-page input {
+  color-scheme: light;
+}
+
+/* Hide the duplicate template-total section (between grid and footer) */
+.availability-page .template-total {
+  display: none;
+}
+
+/* Template Card Footer */
+.availability-page .template-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.availability-page .template-summary {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+}
+
+.availability-page .template-summary strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.availability-page .template-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.availability-page .template-actions .btn {
+  height: 38px;
+  min-height: 38px;
+}
+
+/* --- Period Card --- */
+.availability-page .period-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+/* Period Form - Desktop grid layout */
+.availability-page .period-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 180px auto;
+  gap: 12px;
+  align-items: start; /* Changed from 'end' to 'start' so all items align at top */
+  margin-bottom: 8px; /* Reduced margin since hint moves out */
+}
+
+@media (max-width: 899px) {
+  .availability-page .period-form-grid {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .availability-page .period-form-grid .form-group,
+  .availability-page .period-form-grid .form-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+.availability-page .period-form-grid .form-group {
+  margin-bottom: 0;
+}
+
+.availability-page .period-form-grid .form-group label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+
+.availability-page .period-form-grid .form-group .required {
+  color: var(--color-high);
+  margin-left: 2px;
+}
+
+.availability-page .period-form-grid .form-input {
+  width: 100%;
+  height: 40px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.availability-page .period-form-grid .form-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Form hint moved to its own row spanning all columns */
+.availability-page .period-form-grid .form-hint {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.availability-page .period-form-grid .form-actions {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.availability-page .period-form-grid .btn-primary {
+  height: 40px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+/* Periods List Separator */
+.availability-page .periods-list-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.availability-page .periods-list-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 12px 0;
+}
+
+/* Period Item - horizontal row */
+.availability-page .period-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+
+.availability-page .period-item:last-child {
+  margin-bottom: 0;
+}
+
+.availability-page .period-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.availability-page .period-date {
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hide the duplicate hours text (period-hours) - keep only the badge */
+.availability-page .period-hours {
+  display: none;
+}
+
+.availability-page .period-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.availability-page .period-hours-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.availability-page .period-delete-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.availability-page .period-delete-btn:hover {
+  background: var(--color-high-bg);
+  border-color: var(--color-high);
+  color: var(--color-high);
+}
+
+.availability-page .period-delete-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.availability-page .period-delete-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Empty State */
+.availability-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink-muted);
+}
+
+.availability-page .empty-state .icon {
+  opacity: 0.5;
+  margin-bottom: var(--space-3);
+  width: 48px;
+  height: 48px;
+}
+
+.availability-page .empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* --- Hide old stats section at bottom (moved to top) --- */
+.availability-page .stats-section {
+  display: none;
+}
+
+/* --- Card base styles for availability page --- */
+.availability-page .card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.availability-page .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.availability-page .card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.availability-page .card-body {
+  padding: 20px;
+}
+
+/* Badge info for template total in header */
+.availability-page .badge-info {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+}
+
+/* Template form adjustments */
+.availability-page #template-form .template-grid {
+  /* Already styled above */
+}
+
+.availability-page .template-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.availability-page .template-actions .btn {
+  height: 38px;
+  min-height: 38px;
+}
+
+/* Period form original structure adjustments */
+.availability-page #period-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+  .availability-page #period-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.availability-page #period-form .form-group {
+  margin-bottom: 12px;
+}
+
+.availability-page #period-form .form-group label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+
+.availability-page #period-form .form-group .required {
+  color: var(--color-high);
+  margin-left: 2px;
+}
+
+.availability-page #period-form .form-input {
+  width: 100%;
+  height: 40px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.availability-page #period-form .form-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.availability-page #period-form .form-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+}
+
+.availability-page #period-form .form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.availability-page #period-form .btn {
+  height: 38px;
+}
+
+/* Periods list */
+.availability-page .periods-list {
+  margin-top: 20px;
+}
+
+.availability-page .periods-list-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 12px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .availability-page .period-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .availability-page .period-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

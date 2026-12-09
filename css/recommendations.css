@@ -1,0 +1,1246 @@
+/* ==========================================================================
+   AOEWS Recommendations Page Styles
+   Scoped under .recommendations-page to avoid conflicts
+   ========================================================================== */
+
+/* --- Page Header --- */
+.recommendations-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.recommendations-page .page-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.recommendations-page .page-subtitle {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  line-height: var(--leading-normal);
+}
+
+.recommendations-page .page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.recommendations-page .page-actions .btn {
+  height: 40px;
+  min-height: 40px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* --- 4 Stat Cards Grid --- */
+.recommendations-page .rec-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .recommendations-page .rec-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .recommendations-page .rec-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recommendations-page .stat-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recommendations-page .stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.2;
+  font-family: var(--font-mono);
+}
+
+/* Risk badge inside stat card */
+.recommendations-page .risk-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  width: fit-content;
+  border: 1px solid transparent;
+}
+
+.recommendations-page .risk-badge.risk-low {
+  background: rgba(122, 168, 116, 0.15);
+  color: var(--color-low);
+  border-color: rgba(122, 168, 116, 0.3);
+}
+
+.recommendations-page .risk-badge.risk-moderate {
+  background: rgba(232, 168, 56, 0.15);
+  color: var(--color-moderate);
+  border-color: rgba(232, 168, 56, 0.3);
+}
+
+.recommendations-page .risk-badge.risk-high {
+  background: rgba(224, 90, 74, 0.15);
+  color: var(--color-high);
+  border-color: rgba(224, 90, 74, 0.3);
+}
+
+/* Stat card risk level border accent */
+.recommendations-page .stat-card.risk-low {
+  border-left: 4px solid var(--color-low);
+}
+
+.recommendations-page .stat-card.risk-moderate {
+  border-left: 4px solid var(--color-moderate);
+}
+
+.recommendations-page .stat-card.risk-high {
+  border-left: 4px solid var(--color-high);
+}
+
+/* --- Focus Priority Banner (2-col desktop, stacked mobile) --- */
+.recommendations-page .rec-focus-banner {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--course-color);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.recommendations-page .rec-focus-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 4px;
+  right: 0;
+  bottom: 0;
+  background: var(--course-color);
+  opacity: 0.03;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .recommendations-page .rec-focus-banner::before {
+    opacity: 0.06;
+  }
+}
+
+[data-theme="dark"] .recommendations-page .rec-focus-banner::before {
+  opacity: 0.06;
+}
+
+.recommendations-page .focus-banner-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.recommendations-page .focus-banner-right {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recommendations-page .focus-banner-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.recommendations-page .focus-banner-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--course-color);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.recommendations-page .focus-task-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 10px 0;
+  line-height: 1.3;
+}
+
+.recommendations-page .focus-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.825rem;
+  color: var(--color-ink-muted);
+  margin-bottom: 12px;
+}
+
+.recommendations-page .focus-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.recommendations-page .focus-course-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--course-color);
+  flex-shrink: 0;
+}
+
+.recommendations-page .focus-due-date {
+  white-space: nowrap;
+}
+
+.recommendations-page .focus-remaining-hours {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.recommendations-page .focus-action-advice-inline {
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  line-height: 1.5;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .recommendations-page .rec-focus-banner {
+    flex-direction: column;
+    padding: 16px 20px;
+    gap: 16px;
+  }
+  
+  .recommendations-page .focus-banner-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .recommendations-page .focus-banner-right .btn {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+/* --- Section Cards --- */
+.recommendations-page .card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.recommendations-page .card-header {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recommendations-page .card-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.recommendations-page .card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.recommendations-page .card-title .icon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .card-body {
+  /* content */
+}
+
+/* Remove bullets from all lists */
+.recommendations-page ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Empty state */
+.recommendations-page .empty-state {
+  text-align: center;
+  color: var(--color-ink-muted);
+  padding: 32px 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* --- General Recommendations (Action Cards) --- */
+.recommendations-page .rec-action-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .recommendations-page .rec-action-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recommendations-page .rec-action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all 150ms ease;
+}
+
+.recommendations-page .rec-action-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.recommendations-page .rec-action-card.priority-high {
+  border-left-color: var(--color-high);
+}
+
+.recommendations-page .rec-action-card.priority-medium {
+  border-left-color: var(--color-moderate);
+}
+
+.recommendations-page .rec-action-card.priority-low {
+  border-left-color: var(--color-low);
+}
+
+.recommendations-page .rec-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.recommendations-page .rec-action-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.recommendations-page .rec-action-icon.risk-high {
+  background: rgba(224, 90, 74, 0.15);
+  color: var(--color-high);
+}
+
+.recommendations-page .rec-action-icon.risk-moderate {
+  background: rgba(232, 168, 56, 0.15);
+  color: var(--color-moderate);
+}
+
+.recommendations-page .rec-action-icon.risk-low {
+  background: rgba(122, 168, 116, 0.15);
+  color: var(--color-low);
+}
+
+.recommendations-page .rec-action-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.recommendations-page .rec-action-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 4px 0;
+  line-height: 1.35;
+}
+
+.recommendations-page .rec-action-desc {
+  font-size: 0.825rem;
+  color: var(--color-ink-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.recommendations-page .rec-action-btn-group {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.recommendations-page .rec-action-btn-group .btn {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+}
+
+/* --- Per-Task Recommendations (Compact with filters) --- */
+.recommendations-page .task-rec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.recommendations-page .task-rec-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recommendations-page .filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all 150ms ease;
+  white-space: nowrap;
+}
+
+.recommendations-page .filter-pill:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Focus visible only - no thick ring on mouse click */
+.recommendations-page .filter-pill:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Active states with semantic colors per filter type */
+.recommendations-page .filter-pill.active {
+  color: #fff;
+  border-color: transparent;
+}
+
+.recommendations-page .filter-pill.active .filter-count {
+  background: rgba(255,255,255,0.3);
+  color: #fff;
+}
+
+/* Semantic active colors - data-filter attribute used for specificity */
+.recommendations-page .filter-pill[data-filter="all"].active {
+  background: var(--color-ink-muted);
+}
+
+.recommendations-page .filter-pill[data-filter="urgent"].active {
+  background: var(--color-high);
+}
+
+.recommendations-page .filter-pill[data-filter="soon"].active {
+  background: var(--color-moderate);
+}
+
+.recommendations-page .filter-pill[data-filter="normal"].active {
+  background: var(--color-low);
+}
+
+/* Disabled state */
+.recommendations-page .filter-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.recommendations-page .filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-border);
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .task-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recommendations-page .task-rec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--course-color);
+  transition: all 150ms ease;
+}
+
+.recommendations-page .task-rec-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Row 1: Number + Title + Course + Meta (progress + urgency) */
+.recommendations-page .task-rec-row1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.recommendations-page .task-rec-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--course-color);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.recommendations-page .task-rec-title-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.recommendations-page .task-rec-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 4px 0;
+  line-height: 1.35;
+}
+
+.recommendations-page .task-rec-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.recommendations-page .task-rec-course-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--course-color);
+  flex-shrink: 0;
+}
+
+.recommendations-page .task-rec-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.recommendations-page .task-rec-progress {
+  width: 60px;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.recommendations-page .task-rec-progress-bar {
+  height: 100%;
+  background: var(--course-color);
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.recommendations-page .task-rec-urgency-badge {
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.recommendations-page .task-rec-urgency-badge.urgent,
+.recommendations-page .task-rec-urgency-badge.collision,
+.recommendations-page .task-rec-urgency-badge.long-task,
+.recommendations-page .task-rec-urgency-badge.start-today {
+  background: rgba(224, 90, 74, 0.15);
+  color: var(--color-high);
+  border: 1px solid rgba(224, 90, 74, 0.3);
+}
+
+.recommendations-page .task-rec-urgency-badge.soon {
+  background: rgba(232, 168, 56, 0.15);
+  color: var(--color-moderate);
+  border: 1px solid rgba(232, 168, 56, 0.3);
+}
+
+.recommendations-page .task-rec-urgency-badge.normal {
+  background: rgba(122, 168, 116, 0.15);
+  color: var(--color-low);
+  border: 1px solid rgba(122, 168, 116, 0.3);
+}
+
+/* Row 2: Due date + Remaining hours */
+.recommendations-page .task-rec-row2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.775rem;
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .task-rec-due-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.recommendations-page .task-rec-due-date .icon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .task-rec-remaining-hours {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Row 3: Action advice */
+.recommendations-page .task-rec-advice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  line-height: 1.4;
+}
+
+.recommendations-page .task-rec-advice .icon {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .task-rec-advice.urgent,
+.recommendations-page .task-rec-advice.collision,
+.recommendations-page .task-rec-advice.long-task,
+.recommendations-page .task-rec-advice.start-today {
+  border-color: var(--color-high);
+  background: rgba(224, 90, 74, 0.05);
+}
+
+.recommendations-page .task-rec-advice.urgent .icon,
+.recommendations-page .task-rec-advice.collision .icon,
+.recommendations-page .task-rec-advice.long-task .icon,
+.recommendations-page .task-rec-advice.start-today .icon {
+  color: var(--color-high);
+}
+
+/* Toggle button */
+.recommendations-page .task-rec-toggle {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.recommendations-page .task-rec-toggle .btn {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 0.8rem;
+}
+
+/* --- Weekly Study Plan Grid (4px capacity bar, 8th card for unscheduled) --- */
+.recommendations-page .study-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  .recommendations-page .study-plan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.recommendations-page .study-plan-day-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 150ms ease;
+}
+
+.recommendations-page .study-plan-day-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.recommendations-page .study-plan-day-card.over-capacity {
+  border-left: 3px solid var(--color-high);
+}
+
+.recommendations-page .study-plan-day-card.no-capacity {
+  opacity: 0.7;
+  background: var(--color-border);
+}
+
+.recommendations-page .study-plan-day-card.unscheduled-card {
+  border-left: 3px solid var(--color-moderate);
+  background: rgba(232, 168, 56, 0.05);
+}
+
+.recommendations-page .study-plan-day-card.all-scheduled-card {
+  border-left: 3px solid var(--color-low);
+  background: rgba(122, 168, 116, 0.05);
+}
+
+.recommendations-page .study-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.recommendations-page .study-day-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.recommendations-page .study-day-capacity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+.recommendations-page .study-day-capacity-label {
+  color: var(--color-ink-muted);
+}
+
+.recommendations-page .study-day-planned {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.recommendations-page .study-day-planned.over {
+  color: var(--color-high);
+}
+
+.recommendations-page .study-day-over {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-high);
+}
+
+.recommendations-page .study-day-no-capacity {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-ink-muted);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* 4px capacity progress bar */
+.recommendations-page .study-day-capacity-bar {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.recommendations-page .study-day-capacity-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.recommendations-page .study-day-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.recommendations-page .study-session {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--session-color);
+  border-radius: var(--radius-sm);
+  transition: all 150ms ease;
+}
+
+.recommendations-page .study-session:hover {
+  border-color: var(--color-accent);
+}
+
+.recommendations-page .study-session-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--session-color);
+  flex-shrink: 0;
+}
+
+.recommendations-page .study-session-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommendations-page .study-session-hours {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.recommendations-page .study-day-empty {
+  text-align: center;
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+  padding: 16px 8px;
+  font-style: italic;
+}
+
+/* Unscheduled / All scheduled special cards */
+.recommendations-page .unscheduled-content,
+.recommendations-page .all-scheduled-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.recommendations-page .unscheduled-hours {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-moderate);
+  line-height: 1;
+}
+
+.recommendations-page .unscheduled-desc {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  margin: 0;
+}
+
+.recommendations-page .all-scheduled-content p {
+  font-size: 0.875rem;
+  color: var(--color-low);
+  font-weight: 500;
+  margin: 0 0 8px 0;
+}
+
+/* --- Latest Start Dates Table --- */
+.recommendations-page .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recommendations-page .latest-start-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.recommendations-page .latest-start-table thead {
+  background: var(--color-bg);
+}
+
+.recommendations-page .latest-start-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.recommendations-page .latest-start-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  color: var(--color-ink);
+}
+
+.recommendations-page .latest-start-table tbody tr {
+  transition: background 150ms ease;
+}
+
+.recommendations-page .latest-start-table tbody tr:hover {
+  background: var(--color-accent-light);
+}
+
+.recommendations-page .latest-start-table tbody tr.in-progress {
+  background: rgba(122, 168, 116, 0.08);
+}
+
+.recommendations-page .latest-start-table tbody tr.past-start {
+  background: rgba(224, 90, 74, 0.06);
+}
+
+.recommendations-page .latest-start-table tbody tr.today-start {
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.recommendations-page .latest-start-table tbody tr.overdue {
+  background: rgba(224, 90, 74, 0.06);
+}
+
+/* Course pill in table */
+.recommendations-page .rec-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.recommendations-page .rec-course-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--course-color);
+  flex-shrink: 0;
+}
+
+/* Mono columns for hours and days */
+.recommendations-page .latest-start-table td:nth-child(4),
+.recommendations-page .latest-start-table td:nth-child(6) {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Latest start date column highlights */
+.recommendations-page .latest-start-table td:nth-child(5).in-progress {
+  color: var(--color-low);
+  font-weight: 600;
+}
+
+.recommendations-page .latest-start-table td:nth-child(5).past-start {
+  color: var(--color-high);
+  font-weight: 600;
+}
+
+.recommendations-page .latest-start-table td:nth-child(5).today {
+  color: #6366F1;
+  font-weight: 600;
+}
+
+.recommendations-page .in-progress-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-low);
+  background: rgba(122, 168, 116, 0.15);
+  border: 1px solid rgba(122, 168, 116, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.recommendations-page .past-start-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-high);
+  background: rgba(224, 90, 74, 0.15);
+  border: 1px solid rgba(224, 90, 74, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.recommendations-page .today-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #6366F1;
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
+/* Urgency badge in table */
+.recommendations-page .latest-start-table .badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.recommendations-page .badge.badge-danger {
+  background: rgba(224, 90, 74, 0.15);
+  color: var(--color-high);
+  border: 1px solid rgba(224, 90, 74, 0.3);
+}
+
+.recommendations-page .badge.badge-warning {
+  background: rgba(232, 168, 56, 0.15);
+  color: var(--color-moderate);
+  border: 1px solid rgba(232, 168, 56, 0.3);
+}
+
+.recommendations-page .badge.badge-success {
+  background: rgba(122, 168, 116, 0.15);
+  color: var(--color-low);
+  border: 1px solid rgba(122, 168, 116, 0.3);
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 640px) {
+  .recommendations-page .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .recommendations-page .page-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .recommendations-page .card {
+    padding: 16px;
+  }
+  
+  .recommendations-page .card-title {
+    font-size: 1rem;
+  }
+  
+  .recommendations-page .rec-action-card {
+    padding: 14px;
+  }
+  
+  .recommendations-page .task-rec-card {
+    padding: 12px;
+  }
+  
+  .recommendations-page .task-rec-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .recommendations-page .task-rec-filter {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .recommendations-page .task-rec-row1 {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .recommendations-page .task-rec-number {
+    align-self: flex-start;
+  }
+  
+  .recommendations-page .task-rec-meta-right {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  
+  .recommendations-page .task-rec-row2 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  
+  .recommendations-page .study-plan-day-card {
+    padding: 12px;
+  }
+  
+  .recommendations-page .latest-start-table th,
+  .recommendations-page .latest-start-table td {
+    padding: 10px 10px;
+    font-size: 0.775rem;
+  }
+  
+  .recommendations-page .rec-course-pill {
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .recommendations-page .page-title {
+    font-size: 1.375rem;
+  }
+  
+  .recommendations-page .stat-card {
+    padding: 14px 14px;
+  }
+  
+  .recommendations-page .stat-value {
+    font-size: 1.25rem;
+  }
+  
+  .recommendations-page .rec-focus-banner {
+    padding: 14px 16px;
+  }
+  
+  .recommendations-page .focus-banner-header {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Print Styles --- */
+@media print {
+  .recommendations-page .page-header .page-actions,
+  .recommendations-page .rec-focus-banner,
+  .recommendations-page .rec-action-btn-group,
+  .recommendations-page .focus-banner-actions,
+  .recommendations-page .task-rec-filter,
+  .recommendations-page .task-rec-toggle {
+    display: none !important;
+  }
+  
+  .recommendations-page .card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none;
+    border-color: #ccc;
+  }
+  
+  .recommendations-page .latest-start-table {
+    font-size: 0.75rem;
+  }
+}

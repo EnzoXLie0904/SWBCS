@@ -1,5 +1,5 @@
 /**
- * AOEWS Courses View
+ * SWBCS Courses View
  * CRUD with color labels, confirm delete if tasks exist
  */
 
@@ -18,7 +18,7 @@ const COURSE_COLORS = [
 export async function render(container, route) {
   const session = getSession();
   const studentId = session?.user?.studentId;
-  
+
   if (!studentId) {
     navigate('/login');
     return;
@@ -45,7 +45,7 @@ export async function render(container, route) {
         ${courses.length > 0 ? courses.map(course => {
           const taskCount = taskRepo.getByStudent(studentId).filter(t => t.courseId === course.id).length;
           const activeTaskCount = taskRepo.getByStudent(studentId).filter(t => t.courseId === course.id && t.status !== 'Completed').length;
-          
+
           return `
             <article class="course-card" role="listitem" data-course-id="${course.id}" style="--course-color: ${course.color}">
               <div class="course-card-header">
@@ -95,12 +95,12 @@ export async function render(container, route) {
 function addEventListeners(container, studentId) {
   // Add course
   container.querySelectorAll('[data-action="add-course"]').forEach(btn => {
-    btn.addEventListener('click', () => openCourseModal(null, false));
+    btn.addEventListener('click', () => openCourseModal(studentId, null, false, container));
   });
 
   // Edit course
   container.querySelectorAll('[data-action="edit"]').forEach(btn => {
-    btn.addEventListener('click', () => openCourseModal(btn.dataset.courseId, true));
+    btn.addEventListener('click', () => openCourseModal(studentId, btn.dataset.courseId, true, container));
   });
 
   // Delete course
@@ -110,14 +110,14 @@ function addEventListeners(container, studentId) {
       const course = courseRepo.getById(courseId);
       const tasks = taskRepo.getByStudent(studentId).filter(t => t.courseId === courseId);
       const activeTasks = tasks.filter(t => t.status !== 'Completed');
-      
+
       let message = t('confirmDeleteCourse', { name: course?.courseName || '' });
       if (activeTasks.length > 0) {
         message += '\n\n' + t('courseHasActiveTasks', { count: activeTasks.length });
       } else if (tasks.length > 0) {
         message += '\n\n' + t('courseHasCompletedTasks', { count: tasks.length });
       }
-      
+
       const confirmed = await confirmDialog(message, t('deleteCourse'));
       if (confirmed) {
         try {
@@ -125,7 +125,8 @@ function addEventListeners(container, studentId) {
           tasks.forEach(t => taskRepo.delete(t.id));
           courseRepo.delete(courseId);
           showToast('success', t('success'), t('courseDeleted'));
-          window.location.reload();
+          // Re-render without reload
+          render(container);
         } catch (error) {
           showToast('error', t('error'), t('courseDeleteError'));
         }
@@ -134,12 +135,14 @@ function addEventListeners(container, studentId) {
   });
 }
 
-function openCourseModal(courseId, isEdit) {
+async function openCourseModal(studentId, courseId, isEdit, container) {
   const course = courseId ? courseRepo.getById(courseId) : null;
   const usedColors = courseRepo.getAll().map(c => c.color).filter(c => c !== course?.color);
   const availableColors = COURSE_COLORS.filter(c => !usedColors.includes(c));
+  // In Add mode, pre-select first available color
+  const defaultColor = course?.color || availableColors[0] || COURSE_COLORS[0];
 
-  showModal({
+  const modal = await showModal({
     title: isEdit ? t('editCourse') : t('addCourse'),
     size: 'md',
     body: `
@@ -148,27 +151,30 @@ function openCourseModal(courseId, isEdit) {
         <div class="form-group">
           <label for="course-code" class="form-label">${t('courseCode')} <span class="required" aria-hidden="true">*</span></label>
           <input type="text" id="course-code" name="courseCode" class="form-input" value="${course?.courseCode || ''}" required aria-required="true" maxlength="10" placeholder="e.g., CS101">
+          <div class="form-error" id="courseCode-error" aria-live="polite"></div>
         </div>
         <div class="form-group">
           <label for="course-name" class="form-label">${t('courseName')} <span class="required" aria-hidden="true">*</span></label>
           <input type="text" id="course-name" name="courseName" class="form-input" value="${course?.courseName || ''}" required aria-required="true" maxlength="100" placeholder="e.g., Pemrograman Dasar">
+          <div class="form-error" id="courseName-error" aria-live="polite"></div>
         </div>
         <div class="form-group">
           <label class="form-label">${t('color')} <span class="required" aria-hidden="true">*</span></label>
           <div class="color-picker" role="radiogroup" aria-label="${t('selectColor')}">
             ${[...availableColors, ...usedColors].map(color => `
-              <button type="button" class="color-option ${course?.color === color ? 'selected' : ''}" 
-                      data-color="${color}" 
-                      role="radio" 
-                      aria-checked="${course?.color === color}"
+              <button type="button" class="color-option ${defaultColor === color ? 'selected' : ''}"
+                      data-color="${color}"
+                      role="radio"
+                      aria-checked="${defaultColor === color}"
                       aria-label="${color}"
                       style="background-color: ${color}"
-                      ${usedColors.includes(color) && course?.color !== color ? 'disabled' : ''}>
-                ${course?.color === color ? '<svg class="icon icon--sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                      ${usedColors.includes(color) && defaultColor !== color ? 'disabled' : ''}>
+                ${defaultColor === color ? '<svg class="icon icon--sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
               </button>
             `).join('')}
           </div>
-          <input type="hidden" name="color" id="course-color" value="${course?.color || availableColors[0]}" required>
+          <input type="hidden" name="color" id="course-color" value="${defaultColor}" required>
+          <div class="form-error" id="color-error" aria-live="polite"></div>
         </div>
       </form>
     `,
@@ -178,16 +184,50 @@ function openCourseModal(courseId, isEdit) {
     ],
     onAction: async (action) => {
       if (action === 'submit') {
-        const form = document.getElementById('course-form');
-        const formData = new FormData(form);
-        const courseData = {
-          studentId,
-          courseCode: formData.get('courseCode').toUpperCase(),
-          courseName: formData.get('courseName'),
-          color: formData.get('color')
-        };
-
         try {
+          const form = document.getElementById('course-form');
+          const formData = new FormData(form);
+          const courseCode = formData.get('courseCode').toUpperCase().trim();
+          const courseName = formData.get('courseName').trim();
+          const color = formData.get('color');
+
+          // Clear previous errors
+          form.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+          form.querySelectorAll('.form-input').forEach(el => el.classList.remove('input-error'));
+
+          let hasError = false;
+
+          // Validate courseCode
+          if (!courseCode) {
+            showFieldError(form, 'courseCode', t('requiredField'));
+            hasError = true;
+          } else {
+            // Check duplicate course code for same student (excluding current course in edit mode)
+            const existing = courseRepo.getByCode(studentId, courseCode);
+            if (existing && (!isEdit || existing.id !== courseId)) {
+              showFieldError(form, 'courseCode', t('courseCodeExists'));
+              hasError = true;
+            }
+          }
+
+          // Validate courseName
+          if (!courseName) {
+            showFieldError(form, 'courseName', t('requiredField'));
+            hasError = true;
+          }
+
+          // Validate color
+          if (!color) {
+            showFieldError(form, 'color', t('requiredField'));
+            hasError = true;
+          }
+
+          if (hasError) {
+            return false; // Keep modal open
+          }
+
+          const courseData = { studentId, courseCode, courseName, color };
+
           if (isEdit) {
             courseRepo.update(courseId, courseData);
             showToast('success', t('success'), t('courseUpdated'));
@@ -195,31 +235,50 @@ function openCourseModal(courseId, isEdit) {
             courseRepo.create(courseData);
             showToast('success', t('success'), t('courseAdded'));
           }
+          // Re-render the courses page
+          if (container) render(container);
         } catch (error) {
+          console.error('Course modal error:', error);
           showToast('error', t('error'), isEdit ? t('courseUpdateError') : t('courseAddError'));
+          return false;
         }
       }
     }
   });
 
-  // Color picker event delegation
-  const modal = document.querySelector('.modal');
-  if (modal) {
-    modal.querySelectorAll('.color-option').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        modal.querySelectorAll('.color-option').forEach(b => {
-          b.classList.remove('selected');
-          b.setAttribute('aria-checked', 'false');
-          b.innerHTML = '';
-        });
-        btn.classList.add('selected');
-        btn.setAttribute('aria-checked', 'true');
-        btn.innerHTML = '<svg class="icon icon--sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-        modal.querySelector('#course-color').value = btn.dataset.color;
+  // Color picker event delegation - use the modal returned by showModal
+  modal.querySelectorAll('.color-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      modal.querySelectorAll('.color-option').forEach(b => {
+        b.classList.remove('selected');
+        b.setAttribute('aria-checked', 'false');
+        b.innerHTML = '';
       });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-checked', 'true');
+      btn.innerHTML = '<svg class="icon icon--sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      modal.querySelector('#course-color').value = btn.dataset.color;
+    });
+  });
+
+  // Prevent form submission on Enter key (let onAction handle it)
+  const form = modal.querySelector('#course-form');
+  if (form) {
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
     });
   }
+}
+
+// Helper to show field error
+function showFieldError(form, fieldName, message) {
+  const errorEl = form.querySelector(`#${fieldName}-error`);
+  const inputEl = form.querySelector(`[name="${fieldName}"]`);
+  if (errorEl) errorEl.textContent = message;
+  if (inputEl) inputEl.classList.add('input-error');
 }
 
 export async function init(container, route) {

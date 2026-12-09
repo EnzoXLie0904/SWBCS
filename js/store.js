@@ -438,15 +438,30 @@ class ReflectionRepository extends BaseRepository {
 
 /**
  * Settings Repository (singleton per user)
+ * Stores settings as a single object (not an array like other repositories)
  */
 class SettingsRepository extends BaseRepository {
   constructor() {
     super(STORES.SETTINGS);
   }
 
+  /**
+   * Get settings from storage as a single object
+   * Handles both object and array (legacy bug) formats
+   */
   get() {
-    const settings = this.getAll();
-    return settings[0] || this.getDefaults();
+    // Use parent's getAll to bypass our overridden getAll() and avoid recursion
+    const stored = super.getAll();
+    // If stored is an array (legacy bug), take first element
+    // If stored is an object, use it directly
+    // If null/undefined, return defaults
+    if (Array.isArray(stored)) {
+      return stored[0] ? deepClone(stored[0]) : this.getDefaults();
+    }
+    if (stored && typeof stored === 'object') {
+      return deepClone(stored);
+    }
+    return this.getDefaults();
   }
 
   getDefaults() {
@@ -468,14 +483,38 @@ class SettingsRepository extends BaseRepository {
     };
   }
 
+  /**
+   * Update settings - saves as single object to storage
+   * Does NOT call super.create() or super.update() (those assume array storage)
+   */
   update(settings) {
     const current = this.get();
     const merged = { ...current, ...settings };
-    return this.create(merged); // create will overwrite since we use same ID
+    // Save directly as object (not array) using storage setItem
+    setItem(this.storeKey, merged);
+    // Invalidate cache so next getAll() fetches fresh
+    this.invalidateCache();
+    this._notify('update', merged);
+    return deepClone(merged);
   }
 
+  /**
+   * Reset settings to defaults - saves as single object
+   */
   reset() {
-    return this.create(this.getDefaults());
+    const defaults = this.getDefaults();
+    setItem(this.storeKey, defaults);
+    this.invalidateCache();
+    this._notify('update', defaults);
+    return deepClone(defaults);
+  }
+
+  /**
+   * Override getAll to return settings as object (not array)
+   * This prevents parent methods from breaking if accidentally called
+   */
+  getAll() {
+    return this.get();
   }
 }
 

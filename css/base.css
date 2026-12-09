@@ -36,6 +36,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Utility: hidden attribute and class */
+[hidden], .hidden {
+  display: none !important;
+}
+
 /* Paper texture as pseudo-element with subtle opacity */
 body::before {
   content: "";

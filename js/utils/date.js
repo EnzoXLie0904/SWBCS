@@ -427,7 +427,7 @@ export function getMonthName(date, locale = 'id-ID') {
 }
 
 /**
- * Format hours as "Xh Ym"
+ * Format hours as "Xh Ym" (e.g., "2h 30m")
  * @param {number} hours - Hours (decimal)
  * @returns {string} Formatted string
  */
@@ -438,6 +438,17 @@ export function formatHours(hours) {
   if (h === 0) return `${m}m`;
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
+}
+
+/**
+ * Format hours compactly with max 1 decimal, drop .0 (e.g., "16.6h", "35h", "0h")
+ * @param {number} hours - Hours (decimal)
+ * @returns {string} Formatted string
+ */
+export function fmtHours(hours) {
+  if (hours === 0 || hours === null || hours === undefined) return '0h';
+  const rounded = Math.round(hours * 10) / 10;
+  return rounded % 1 === 0 ? `${rounded}h` : `${rounded}h`;
 }
 
 /**

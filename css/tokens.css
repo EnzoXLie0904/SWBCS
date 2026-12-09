@@ -28,6 +28,12 @@
   --color-high-bg: #FDEAE8;         /* High background */
   --color-high-border: #F5C0BA;     /* High border */
 
+  --color-muted: #9CA3AF;           /* Neutral gray - no data/zero state */
+
+  /* Capacity Bar (neutral) */
+  --color-capacity-bar: rgba(20, 33, 61, 0.16);   /* Light mode: subtle navy */
+  --color-capacity-stroke: rgba(20, 33, 61, 0.35);
+
   /* Accent & Interactive */
   --color-accent: #14213D;          /* Primary accent (navy) */
   --color-accent-hover: #1D3A5C;    /* Accent hover */
@@ -66,6 +72,12 @@
     --color-high: #F07060;
     --color-high-bg: #3D1E1C;
     --color-high-border: #6B3A35;
+
+    --color-muted: #6B7280;
+
+    /* Capacity Bar (neutral) */
+    --color-capacity-bar: rgba(148, 163, 184, 0.35);  /* Dark mode: subtle slate */
+    --color-capacity-stroke: rgba(148, 163, 184, 0.6);
 
     --color-accent: #F0EDE5;
     --color-accent-hover: #FFFFFF;
@@ -108,6 +120,10 @@
   --color-accent-light: #E8E4DB;
   --color-focus: #3A7BD5;
   --color-focus-ring: rgba(58, 123, 213, 0.35);
+
+  /* Capacity Bar (neutral) */
+  --color-capacity-bar: rgba(20, 33, 61, 0.16);   /* Light mode: subtle navy */
+  --color-capacity-stroke: rgba(20, 33, 61, 0.35);
 
   --color-overlay: rgba(20, 33, 61, 0.5);
   --color-overlay-light: rgba(20, 33, 61, 0.2);

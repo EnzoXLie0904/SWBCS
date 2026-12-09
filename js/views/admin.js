@@ -1,5 +1,5 @@
 /**
- * AOEWS Admin View
+ * SWBCS Admin View
  * User management, system stats, threshold config, data management (export/import/reset)
  */
 

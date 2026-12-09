@@ -1,5 +1,5 @@
 /**
- * AOEWS Reflection View
+ * SWBCS Reflection View
  * Weekly 4-question form (1-5 scale + notes), trend chart, neutral insights
  */
 
@@ -7,21 +7,41 @@ import { t } from '../i18n.js';
 import { navigate } from '../router.js';
 import { getSession } from '../storage.js';
 import { reflectionRepo, taskRepo, settingsRepo } from '../store.js';
-import { startOfDay, addDays, formatDate, getWeekStart, getWeekEnd } from '../utils/date.js';
+import { startOfDay, addDays, formatDate, getWeekStart, getWeekEnd, formatDateTime } from '../utils/date.js';
 import { showToast, showModal, confirmDialog } from '../ui.js';
 import { renderLineChart } from '../charts.js';
 
 const QUESTIONS = [
-  { id: 'q1', key: 'q1', label: 'reflectionQ1', desc: 'reflectionQ1Desc' },
-  { id: 'q2', key: 'q2', label: 'reflectionQ2', desc: 'reflectionQ2Desc' },
-  { id: 'q3', key: 'q3', label: 'reflectionQ3', desc: 'reflectionQ3Desc' },
-  { id: 'q4', key: 'q4', label: 'reflectionQ4', desc: 'reflectionQ4Desc' }
+  { id: 'q1', key: 'q1', label: 'reflectionQ1', desc: 'reflectionQ1Desc', aspect: 'reflectionAspect1', short: 'reflectionAspect1Short' },
+  { id: 'q2', key: 'q2', label: 'reflectionQ2', desc: 'reflectionQ2Desc', aspect: 'reflectionAspect2', short: 'reflectionAspect2Short' },
+  { id: 'q3', key: 'q3', label: 'reflectionQ3', desc: 'reflectionQ3Desc', aspect: 'reflectionAspect3', short: 'reflectionAspect3Short' },
+  { id: 'q4', key: 'q4', label: 'reflectionQ4', desc: 'reflectionQ4Desc', aspect: 'reflectionAspect4', short: 'reflectionAspect4Short' }
 ];
+
+const QUICK_CHIPS = {
+  id: [
+    'Estimasi waktu perlu ditambah',
+    'Jadwal belajar berjalan sesuai rencana',
+    'Perlu mulai tugas lebih awal',
+    'Pembagian waktu istirahat cukup baik'
+  ],
+  en: [
+    'Time estimates need adjustment',
+    'Study schedule went as planned',
+    'Need to start tasks earlier',
+    'Rest time allocation was good'
+  ]
+};
+
+const RATING_LABELS = {
+  id: { 1: 'Sangat Kurang', 2: 'Kurang', 3: 'Cukup', 4: 'Baik', 5: 'Sangat Baik' },
+  en: { 1: 'Very Poor', 2: 'Poor', 3: 'Fair', 4: 'Good', 5: 'Very Good' }
+};
 
 export async function render(container, route) {
   const session = getSession();
   const studentId = session?.user?.studentId;
-  
+
   if (!studentId) {
     navigate('/login');
     return;
@@ -29,15 +49,22 @@ export async function render(container, route) {
 
   const reflections = reflectionRepo.getByStudent(studentId)
     .sort((a, b) => new Date(b.weekStart) - new Date(a.weekStart));
-  
+
   const tasks = taskRepo.getByStudent(studentId);
   const now = new Date();
   const thisWeekStart = getWeekStart(now);
   const thisWeekEnd = getWeekEnd(now);
-  
+
   // Check if reflection exists for this week
   const thisWeekReflection = reflections.find(r => r.weekStart === thisWeekStart.toISOString().split('T')[0]);
   const canReflect = !thisWeekReflection;
+
+  // Calculate stat cards data
+  const statCards = calculateStatCards(reflections);
+
+  // Calculate live average for form preview
+  const formAnswers = { q1: 0, q2: 0, q3: 0, q4: 0 };
+  let formSubmitted = false;
 
   container.innerHTML = `
     <div class="reflection-page">
@@ -49,77 +76,36 @@ export async function render(container, route) {
         </div>
       </header>
 
+      <!-- 4 Stat Cards Ringkasan Kebiasaan -->
+      <section class="reflection-stat-cards" aria-labelledby="stat-cards-title">
+        <h2 id="stat-cards-title" class="sr-only">${t('habitSummary')}</h2>
+        ${renderStatCards(statCards)}
+      </section>
+
       <!-- Current Week Reflection Form -->
       <section class="card" aria-labelledby="current-week-title">
-        <header class="card-header">
+        <header class="card-header d-flex flex-wrap justify-between align-items-center gap-3">
           <h3 id="current-week-title" class="card-title">
-            ${t('thisWeekReflection')} (${formatDate(thisWeekStart)} – ${formatDate(thisWeekEnd)})
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            ${t('thisWeekReflection')}
           </h3>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="date-range-pill">${formatDate(thisWeekStart)} – ${formatDate(thisWeekEnd)}</span>
+            <span class="status-badge ${thisWeekReflection ? 'filled' : 'empty'}">
+              ${thisWeekReflection ? t('reflectionStatusFilled') : t('reflectionStatusEmpty')}
+            </span>
+          </div>
         </header>
         <div class="card-body">
-          ${thisWeekReflection ? `
-            <div class="reflection-completed">
-              <div class="reflection-summary">
-                <div class="summary-item">
-                  <span class="summary-label">${t('reflectionQ1')}</span>
-                  <span class="summary-value">${renderStars(thisWeekReflection.q1)}</span>
-                </div>
-                <div class="summary-item">
-                  <span class="summary-label">${t('reflectionQ2')}</span>
-                  <span class="summary-value">${renderStars(thisWeekReflection.q2)}</span>
-                </div>
-                <div class="summary-item">
-                  <span class="summary-label">${t('reflectionQ3')}</span>
-                  <span class="summary-value">${renderStars(thisWeekReflection.q3)}</span>
-                </div>
-                <div class="summary-item">
-                  <span class="summary-label">${t('reflectionQ4')}</span>
-                  <span class="summary-value">${renderStars(thisWeekReflection.q4)}</span>
-                </div>
-              </div>
-              ${thisWeekReflection.notes ? `
-                <div class="reflection-notes">
-                  <strong>${t('notes')}:</strong>
-                  <p>${thisWeekReflection.notes}</p>
-                </div>
-              ` : ''}
-              <p class="reflection-date">${t('submittedOn', { date: formatDateTime(new Date(thisWeekReflection.createdAt)) })}</p>
-              <button class="btn btn-secondary" data-action="edit-reflection">${t('editReflection')}</button>
-            </div>
-          ` : `
-            <form id="reflection-form" novalidate>
-              <div class="reflection-questions">
-                ${QUESTIONS.map(q => `
-                  <fieldset class="reflection-question">
-                    <legend class="question-label">${t(q.label)}</legend>
-                    <p class="question-desc">${t(q.desc)}</p>
-                    <div class="rating-input" role="radiogroup" aria-label="${t(q.label)}">
-                      ${[1,2,3,4,5].map(v => `
-                        <input type="radio" id="${q.key}-${v}" name="${q.key}" value="${v}" required aria-required="true">
-                        <label for="${q.key}-${v}" class="rating-label" data-value="${v}">
-                          <span class="rating-star" aria-hidden="true">★</span>
-                          <span class="sr-only">${t(`rating${v}`)}</span>
-                        </label>
-                      `).join('')}
-                    </div>
-                  </fieldset>
-                `).join('')}
-              </div>
-              <div class="form-group">
-                <label for="reflection-notes" class="form-label">${t('notes')} ${t('optional')}</label>
-                <textarea id="reflection-notes" name="notes" class="form-input" rows="4" maxlength="1000" placeholder="${t('notesPlaceholder')}"></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block">${t('saveReflection')}</button>
-            </form>
-          `}
+          ${thisWeekReflection ? renderCompletedReflection(thisWeekReflection) : renderReflectionForm()}
         </div>
       </section>
 
-      <!-- Insights -->
+      <!-- Insights (Wawasan Kebiasaan) -->
       <section class="card" aria-labelledby="insights-title">
         <header class="card-header">
           <h3 id="insights-title" class="card-title">
-            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             ${t('insights')}
           </h3>
         </header>
@@ -128,10 +114,16 @@ export async function render(container, route) {
         </div>
       </section>
 
-      <!-- Trend Chart -->
+      <!-- Trend Chart (Tren Mingguan) -->
       <section class="card" aria-labelledby="trend-title">
-        <header class="card-header">
-          <h3 id="trend-title" class="card-title">${t('reflectionTrend')}</h3>
+        <header class="card-header d-flex flex-wrap justify-between align-items-center gap-3">
+          <h3 id="trend-title" class="card-title">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            ${t('reflectionTrend')}
+          </h3>
+          <div class="chart-legend" role="list" aria-label="${t('chartLegend')}">
+            ${renderTrendLegend()}
+          </div>
         </header>
         <div class="card-body">
           ${reflections.length > 0 ? `
@@ -142,26 +134,19 @@ export async function render(container, route) {
         </div>
       </section>
 
-      <!-- History -->
+      <!-- History (Riwayat Refleksi) -->
       <section class="card" aria-labelledby="history-title">
         <header class="card-header">
-          <h3 id="history-title" class="card-title">${t('reflectionHistory')}</h3>
+          <h3 id="history-title" class="card-title">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            ${t('reflectionHistory')}
+          </h3>
         </header>
         <div class="card-body">
           ${reflections.length > 0 ? `
-            <ul class="reflection-history">
-              ${reflections.map(reflection => `
-                <li class="history-item">
-                  <div class="history-date">${t('weekOf', { date: formatDate(new Date(reflection.weekStart)) })}</div>
-                  <div class="history-ratings">
-                    ${QUESTIONS.map(q => `
-                      <span class="history-rating" title="${t(q.label)}">${renderStarsMini(reflection[q.key])}</span>
-                    `).join('')}
-                  </div>
-                  <div class="history-avg">${t('average')}: ${((reflection.q1 + reflection.q2 + reflection.q3 + reflection.q4) / 4).toFixed(1)}</div>
-                </li>
-              `).join('')}
-            </ul>
+            <div class="reflection-history-list" role="list">
+              ${reflections.map(reflection => renderHistoryCard(reflection)).join('')}
+            </div>
           ` : `
             <p class="empty-state">${t('noReflectionsYet')}</p>
           `}
@@ -183,14 +168,194 @@ export async function render(container, route) {
     renderReflectionChart('reflection-chart', chartData);
   }
 
-  addEventListeners(container, studentId, thisWeekReflection);
+  addEventListeners(container, studentId, thisWeekReflection, formAnswers);
 }
 
-function renderStars(value) {
+function calculateStatCards(reflections) {
+  if (reflections.length === 0) {
+    return {
+      avgScore: { value: '—', delta: null, label: t('avgScoreCard') },
+      weeksReflected: { value: '0 minggu', status: t('noWeeksYet'), label: t('weeksReflectedCard') },
+      strongestAspect: { value: '—', aspect: '—', label: t('strongestAspectCard') },
+      needsAttention: { value: '—', aspect: '—', label: t('needsAttentionCard') }
+    };
+  }
+
+  // 1. Rata-rata Skor keseluruhan + delta vs minggu sebelumnya
+  const allScores = reflections.flatMap(r => [r.q1, r.q2, r.q3, r.q4]);
+  const avgScore = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+
+  let delta = null;
+  if (reflections.length >= 2) {
+    const currAvg = (reflections[0].q1 + reflections[0].q2 + reflections[0].q3 + reflections[0].q4) / 4;
+    const prevAvg = (reflections[1].q1 + reflections[1].q2 + reflections[1].q3 + reflections[1].q4) / 4;
+    const diff = currAvg - prevAvg;
+    if (Math.abs(diff) >= 0.05) {
+      delta = { value: diff > 0 ? `+${diff.toFixed(1)}` : diff.toFixed(1), trend: diff > 0 ? 'up' : 'down' };
+    }
+  }
+
+  // 2. Minggu Terefleksi + status minggu ini
+  const weeksReflected = reflections.length;
+  const now = new Date();
+  const thisWeekStart = getWeekStart(now).toISOString().split('T')[0];
+  const thisWeekDone = reflections.some(r => r.weekStart === thisWeekStart);
+  const statusText = thisWeekDone ? t('thisWeekDone') : t('thisWeekPending');
+  const statusClass = thisWeekDone ? 'positive' : 'pending';
+
+  // 3. Aspek Terkuat (rata-rata tertinggi Q1-Q4)
+  const aspectAvgs = QUESTIONS.map(q => ({
+    key: q.key,
+    label: t(q.aspect),
+    short: t(q.short),
+    avg: reflections.reduce((sum, r) => sum + r[q.key], 0) / reflections.length
+  }));
+  const strongest = aspectAvgs.reduce((max, a) => a.avg > max.avg ? a : max, aspectAvgs[0]);
+
+  // 4. Perlu Perhatian (rata-rata terendah Q1-Q4)
+  const weakest = aspectAvgs.reduce((min, a) => a.avg < min.avg ? a : min, aspectAvgs[0]);
+
+  return {
+    avgScore: { value: `${avgScore.toFixed(1)} / 5.0`, delta, label: t('avgScoreCard') },
+    weeksReflected: { value: `${weeksReflected} ${t('weeks')}`, status: statusText, statusClass, label: t('weeksReflectedCard') },
+    strongestAspect: { value: `${strongest.avg.toFixed(1)}/5`, aspect: strongest.short, aspectFull: strongest.label, label: t('strongestAspectCard') },
+    needsAttention: { value: `${weakest.avg.toFixed(1)}/5`, aspect: weakest.short, aspectFull: weakest.label, label: t('needsAttentionCard') }
+  };
+}
+
+function renderStatCards(stats) {
+  const deltaHtml = stats.avgScore.delta ? `
+    <span class="stat-delta ${stats.avgScore.delta.trend}">
+      ${stats.avgScore.delta.trend === 'up' ? '↑' : '↓'} ${stats.avgScore.delta.value}
+    </span>
+  ` : '<span class="stat-delta neutral">—</span>';
+
+  return `
+    <article class="reflection-stat-card" data-stat="avg-score">
+      <div class="stat-icon avg-score" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-label">${stats.avgScore.label}</span>
+        <span class="stat-value">${stats.avgScore.value}</span>
+        ${deltaHtml}
+      </div>
+    </article>
+    <article class="reflection-stat-card" data-stat="weeks">
+      <div class="stat-icon weeks" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-label">${stats.weeksReflected.label}</span>
+        <span class="stat-value">${stats.weeksReflected.value}</span>
+        <span class="stat-status ${stats.weeksReflected.statusClass}">${stats.weeksReflected.status}</span>
+      </div>
+    </article>
+    <article class="reflection-stat-card positive" data-stat="strongest">
+      <div class="stat-icon strongest" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-label">${stats.strongestAspect.label}</span>
+        <span class="stat-value">${stats.strongestAspect.value}</span>
+        <span class="stat-aspect">${stats.strongestAspect.aspect}</span>
+      </div>
+    </article>
+    <article class="reflection-stat-card attention" data-stat="attention">
+      <div class="stat-icon attention" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-label">${stats.needsAttention.label}</span>
+        <span class="stat-value">${stats.needsAttention.value}</span>
+        <span class="stat-aspect">${stats.needsAttention.aspect}</span>
+      </div>
+    </article>
+  `;
+}
+
+function renderCompletedReflection(reflection) {
+  const scores = [reflection.q1, reflection.q2, reflection.q3, reflection.q4];
+  const avg = scores.reduce((a, b) => a + b, 0) / 4;
+
+  return `
+    <div class="reflection-completed">
+      <div class="reflection-summary-grid">
+        ${QUESTIONS.map((q, i) => `
+          <div class="summary-item">
+            <span class="summary-label">${t(q.label)}</span>
+            <span class="summary-value">${renderStarsInline(scores[i])} <span class="score-mono">${scores[i]}/5</span></span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="reflection-avg-badge">
+        <span>${t('averageScore')}: </span>
+        <strong class="${avg >= 4 ? 'high' : avg >= 3 ? 'medium' : 'low'}">${avg.toFixed(1)} / 5.0</strong>
+      </div>
+      ${reflection.notes ? `
+        <div class="reflection-notes">
+          <strong>${t('notes')}:</strong>
+          <p>${reflection.notes}</p>
+        </div>
+      ` : ''}
+      <p class="reflection-date">${t('submittedOn', { date: formatDateTime(new Date(reflection.createdAt)) })}</p>
+      <button class="btn btn-secondary" data-action="edit-reflection">${t('editReflection')}</button>
+    </div>
+  `;
+}
+
+function renderReflectionForm() {
+  const chips = QUICK_CHIPS[getLanguage()] || QUICK_CHIPS.en;
+
+  return `
+    <form id="reflection-form" novalidate>
+      <div class="reflection-questions-grid" role="group" aria-labelledby="questions-heading">
+        <h4 id="questions-heading" class="sr-only">${t('reflectionQuestions')}</h4>
+        ${QUESTIONS.map((q, idx) => `
+          <div class="question-card" role="group" aria-labelledby="q-title-${idx}">
+            <span class="question-aspect">${t(q.short)}</span>
+            <h4 id="q-title-${idx}" class="question-title">${t(q.label)}</h4>
+            <p class="question-desc">${t(q.desc)}</p>
+            <div class="star-rating" role="radiogroup" aria-label="${t(q.label)}" data-question="${q.key}">
+              ${[1,2,3,4,5].map(v => `
+                <input type="radio" class="sr-only" id="${q.key}-${v}" name="${q.key}" value="${v}" required aria-required="true">
+                <label for="${q.key}-${v}" class="star-btn" data-value="${v}" data-question="${q.key}">
+                  <span class="star" aria-hidden="true">★</span>
+                  <span class="sr-only">${t(`rating${v}`)}</span>
+                </label>
+              `).join('')}
+              <span class="rating-scale-label" aria-live="polite">Pilih 1–5</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="form-group">
+        <label for="reflection-notes" class="form-label">${t('notes')} <span class="optional">(${t('optional')})</span></label>
+        <div class="quick-chips" role="group" aria-label="${t('quickPrompts')}">
+          ${chips.map((chip, i) => `
+            <button type="button" class="quick-chip" data-chip="${i}">${chip}</button>
+          `).join('')}
+        </div>
+        <textarea id="reflection-notes" name="notes" class="form-input" rows="4" maxlength="1000" placeholder="${t('notesPlaceholder')}"></textarea>
+      </div>
+
+      <footer class="form-footer d-flex flex-wrap justify-between align-items-center gap-3">
+        <div class="score-preview" aria-live="polite" aria-atomic="true">
+          <span class="preview-text">${t('selectRatingsPreview')}</span>
+          <span class="preview-score" hidden></span>
+        </div>
+        <button type="submit" class="btn btn-primary">${t('saveReflection')}</button>
+      </footer>
+    </form>
+  `;
+}
+
+function renderStarsInline(value) {
   return '★'.repeat(value) + '☆'.repeat(5 - value);
 }
 
-function renderStarsMini(value) {
+function renderStars(value) {
   return '★'.repeat(value) + '☆'.repeat(5 - value);
 }
 
@@ -200,90 +365,108 @@ function renderInsights(reflections, tasks) {
   }
 
   const completedTasks = tasks.filter(t => t.status === 'Completed').length;
-  const totalTasks = tasks.filter(t => t.status !== 'Completed').length;
-  
+  const pendingTasks = tasks.filter(t => t.status !== 'Completed').length;
+
   // Calculate estimation accuracy from recent reflections
   const recentReflections = reflections.slice(0, 4);
   const avgQ1 = recentReflections.reduce((sum, r) => sum + r.q1, 0) / recentReflections.length;
   const avgQ3 = recentReflections.reduce((sum, r) => sum + r.q3, 0) / recentReflections.length;
-  
+
   const insights = [];
-  
+
   if (avgQ1 >= 4) {
-    insights.push({ type: 'positive', text: t('insightGoodPlanning') });
+    insights.push({ type: 'positive', text: t('insightGoodPlanning'), action: null });
   } else if (avgQ1 <= 2) {
-    insights.push({ type: 'constructive', text: t('insightPlanningStruggles') });
+    insights.push({ type: 'action', text: t('insightPlanningStruggles'), action: { label: t('viewTasks'), href: '#/tasks' } });
   }
-  
+
   if (avgQ3 >= 4) {
-    insights.push({ type: 'positive', text: t('insightAccurateEstimation') });
+    insights.push({ type: 'positive', text: t('insightAccurateEstimation'), action: null });
   } else if (avgQ3 <= 2) {
-    insights.push({ type: 'constructive', text: t('insightEstimationInaccurate') });
+    insights.push({ type: 'action', text: t('insightEstimationInaccurate'), action: { label: t('viewTasks'), href: '#/tasks' } });
   }
-  
-  if (completedTasks > 0 && totalTasks > 0) {
-    const completionRate = (completedTasks / (completedTasks + totalTasks)) * 100;
+
+  if (completedTasks > 0 && pendingTasks > 0) {
+    const completionRate = (completedTasks / (completedTasks + pendingTasks)) * 100;
     if (completionRate >= 80) {
-      insights.push({ type: 'positive', text: t('insightHighCompletion', { rate: Math.round(completionRate) }) });
+      insights.push({ type: 'positive', text: t('insightHighCompletion', { rate: Math.round(completionRate) }), action: null });
     } else if (completionRate < 50) {
-      insights.push({ type: 'constructive', text: t('insightLowCompletion', { rate: Math.round(completionRate) }) });
+      insights.push({ type: 'action', text: t('insightLowCompletion', { rate: Math.round(completionRate) }), action: { label: t('viewAvailability'), href: '#/availability' } });
     }
   }
-  
+
   if (insights.length === 0) {
-    insights.push({ type: 'neutral', text: t('insightKeepTracking') });
+    insights.push({ type: 'neutral', text: t('insightKeepTracking'), action: null });
   }
 
   return `
-    <ul class="insights-list">
+    <ul class="insights-list" role="list">
       ${insights.map(insight => `
         <li class="insight-item ${insight.type}">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
             ${insight.type === 'positive' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>' : ''}
-            ${insight.type === 'constructive' ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>' : ''}
+            ${insight.type === 'action' ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>' : ''}
             ${insight.type === 'neutral' ? '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>' : ''}
           </svg>
           <span>${insight.text}</span>
+          ${insight.action ? `
+            <a href="${insight.action.href}" class="insight-action-link" data-action="${insight.action.label}">${insight.action.label} →</a>
+          ` : ''}
         </li>
       `).join('')}
     </ul>
   `;
 }
 
+function renderTrendLegend() {
+  const labels = [
+    { key: 'trendLegendQ1', color: '#3B82F6' },
+    { key: 'trendLegendQ2', color: '#10B981' },
+    { key: 'trendLegendQ3', color: '#F59E0B' },
+    { key: 'trendLegendQ4', color: '#EF4444' },
+    { key: 'trendLegendAvg', color: '#8B5CF6', dash: true }
+  ];
+
+  return labels.map(l => `
+    <span class="legend-item" role="listitem">
+      <span class="legend-color ${l.dash ? 'dashed' : ''}" style="background: ${l.color};"></span>
+      <span class="legend-label">${t(l.key)}</span>
+    </span>
+  `).join('');
+}
+
 function renderReflectionChart(containerId, data) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  
-  const width = container.clientWidth || 600;
-  const height = 300;
-  const padding = { top: 20, right: 80, bottom: 40, left: 60 };
+
+  // Fixed viewBox as specified: 880 x 260
+  const width = 880;
+  const height = 260;
+  const padding = { top: 24, right: 24, bottom: 40, left: 56 };
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
-  
-  const dates = data.map(d => d.date);
-  const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
-  const maxDate = new Date(Math.max(...dates.map(d => d.getTime())));
-  const dateRange = maxDate - minDate || 86400000;
-  
+
   const questions = [
-    { key: 'q1', color: '#3B82F6', label: 'Q1' },
-    { key: 'q2', color: '#10B981', label: 'Q2' },
-    { key: 'q3', color: '#F59E0B', label: 'Q3' },
-    { key: 'q4', color: '#EF4444', label: 'Q4' },
-    { key: 'avg', color: '#8B5CF6', label: 'Avg', dash: '5,5' }
+    { key: 'q1', color: '#3B82F6', label: 'trendLegendQ1' },
+    { key: 'q2', color: '#10B981', label: 'trendLegendQ2' },
+    { key: 'q3', color: '#F59E0B', label: 'trendLegendQ3' },
+    { key: 'q4', color: '#EF4444', label: 'trendLegendQ4' },
+    { key: 'avg', color: '#8B5CF6', label: 'trendLegendAvg', dash: '5,5' }
   ];
 
-  const x = (date) => padding.left + ((date - minDate) / dateRange) * chartWidth;
+  // xInset = 56 as specified
+  const xInset = 56;
+  const x = (i) => padding.left + xInset + (i / Math.max(1, data.length - 1)) * (chartWidth - 2 * xInset);
   const y = (value) => padding.top + chartHeight - ((value - 1) / 4) * chartHeight;
 
   let paths = '';
   questions.forEach(q => {
-    const points = data.map(d => `${x(d.date)},${y(d[q.key])}`).join(' ');
+    const points = data.map((d, i) => `${x(i)},${y(d[q.key])}`).join(' ');
     paths += `
-      <polyline 
-        fill="none" 
-        stroke="${q.color}" 
-        stroke-width="2" 
+      <polyline
+        fill="none"
+        stroke="${q.color}"
+        stroke-width="${q.key === 'avg' ? '2.5' : '2'}"
         ${q.dash ? `stroke-dasharray="${q.dash}"` : ''}
         points="${points}"
       ></polyline>
@@ -294,61 +477,198 @@ function renderReflectionChart(containerId, data) {
   let gridLines = '';
   for (let v = 1; v <= 5; v++) {
     const yy = y(v);
-    gridLines += `<line x1="${padding.left}" y1="${yy}" x2="${width - padding.right}" y2="${yy}" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="2,4"></line>`;
+    gridLines += `<line class="grid-line" x1="${padding.left}" y1="${yy}" x2="${width - padding.right}" y2="${yy}"></line>`;
   }
 
-  // X-axis labels
+  // X-axis labels - font-size 12 as specified
   let xLabels = '';
   data.forEach((d, i) => {
+    const xi = x(i);
     if (i % Math.max(1, Math.floor(data.length / 6)) === 0 || i === data.length - 1) {
       xLabels += `
-        <text x="${x(d.date)}" y="${height - padding.bottom + 20}" text-anchor="middle" font-size="11" fill="var(--color-ink-muted)" dominant-baseline="hanging">
+        <text x="${xi}" y="${height - padding.bottom + 20}" text-anchor="middle" font-size="12" fill="var(--color-ink-muted)" dominant-baseline="hanging">
           ${formatDate(d.date, { month: 'short', day: 'numeric' })}
         </text>
       `;
     }
   });
 
-  // Y-axis labels
+  // Y-axis labels - font-size 12 as specified
   let yLabels = '';
   [1,2,3,4,5].forEach(v => {
     yLabels += `
-      <text x="${padding.left - 10}" y="${y(v)}" text-anchor="end" font-size="11" fill="var(--color-ink-muted)" dominant-baseline="middle">
+      <text x="${padding.left - 10}" y="${y(v)}" text-anchor="end" font-size="12" fill="var(--color-ink-muted)" dominant-baseline="middle">
         ${v}
       </text>
     `;
   });
 
-  // Legend
-  let legend = '';
-  questions.forEach((q, i) => {
-    legend += `
-      <g transform="translate(${width - padding.right + 10}, ${padding.top + i * 20})">
-        <line x1="0" y1="0" x2="20" y2="0" stroke="${q.color}" stroke-width="2" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''}></line>
-        <text x="25" y="4" font-size="11" fill="var(--color-ink)">${q.label}</text>
-      </g>
-    `;
+  // Data points (circles) with tooltips
+  let dataPoints = '';
+  questions.forEach(q => {
+    data.forEach((d, i) => {
+      const cx = x(i);
+      const cy = y(d[q.key]);
+      const aspectLabel = t(q.label);
+      const dateStr = formatDate(d.date, { month: 'short', day: 'numeric' });
+      const score = d[q.key];
+      dataPoints += `
+        <circle
+          cx="${cx}"
+          cy="${cy}"
+          r="4.5"
+          fill="${q.color}"
+          stroke="var(--color-card)"
+          stroke-width="2"
+        >
+          <title>${dateStr} — ${aspectLabel}: ${score}/5</title>
+        </circle>
+      `;
+    });
   });
 
   container.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" class="reflection-chart-svg" role="img" aria-label="${t('reflectionTrendAria')}">
       ${gridLines}
       ${paths}
+      ${dataPoints}
       ${xLabels}
       ${yLabels}
-      ${legend}
     </svg>
   `;
 }
 
-function addEventListeners(container, studentId, thisWeekReflection) {
+function renderHistoryCard(reflection) {
+  const scores = [reflection.q1, reflection.q2, reflection.q3, reflection.q4];
+  const avg = scores.reduce((a, b) => a + b, 0) / 4;
+  const avgClass = avg >= 4 ? 'high' : avg >= 3 ? 'medium' : 'low';
+
+  return `
+    <article class="reflection-history-card" role="listitem">
+      <header class="history-card-header d-flex flex-wrap justify-between align-items-center gap-3">
+        <div class="history-date">${t('weekOf', { date: formatDate(new Date(reflection.weekStart)) })}</div>
+        <span class="history-avg-pill ${avgClass}">${avg.toFixed(1)} / 5.0</span>
+      </header>
+      <div class="aspect-breakdown" role="list" aria-label="${t('aspectBreakdown')}">
+        ${QUESTIONS.map((q, i) => `
+          <div class="aspect-box" role="listitem">
+            <span class="aspect-label">${t(q.short)}</span>
+            <span class="aspect-stars">${renderStarsWithMuted(scores[i])}</span>
+            <span class="aspect-score">${scores[i]}/5</span>
+          </div>
+        `).join('')}
+      </div>
+      ${reflection.notes ? `
+        <div class="history-notes">
+          <p>${reflection.notes}</p>
+        </div>
+      ` : ''}
+    </article>
+  `;
+}
+
+function renderStarsWithMuted(value) {
+  return '<span class="star-filled">' + '★'.repeat(value) + '</span>' + '<span class="star-muted">' + '☆'.repeat(5 - value) + '</span>';
+}
+
+function addEventListeners(container, studentId, thisWeekReflection, formAnswers) {
+  // Star rating interaction
+  container.querySelectorAll('.star-rating').forEach(ratingGroup => {
+    const questionKey = ratingGroup.dataset.question;
+    const stars = ratingGroup.querySelectorAll('.star-btn');
+    const scaleLabel = ratingGroup.querySelector('.rating-scale-label');
+    const labels = RATING_LABELS[getLanguage()] || RATING_LABELS.en;
+
+    // Sequential hover effect: when hovering star n, stars 1-n light up
+    stars.forEach((star, idx) => {
+      star.addEventListener('mouseenter', () => {
+        stars.forEach((s, i) => {
+          if (i <= idx) {
+            s.style.background = 'rgba(245, 158, 11, 0.14)';
+            s.style.borderColor = '#F59E0B';
+            s.style.color = '#F59E0B';
+          }
+        });
+        // Live label update on hover
+        if (scaleLabel) {
+          scaleLabel.textContent = `${idx + 1}/5 · ${labels[idx + 1] || ''}`;
+        }
+      });
+
+      star.addEventListener('mouseleave', () => {
+        // Restore filled state only
+        stars.forEach((s, i) => {
+          const isFilled = s.classList.contains('is-filled');
+          if (!isFilled) {
+            s.style.background = '';
+            s.style.borderColor = '';
+            s.style.color = '';
+          }
+        });
+        // Restore label to current selection or default
+        const currentValue = formAnswers[questionKey];
+        if (scaleLabel) {
+          if (currentValue > 0) {
+            scaleLabel.textContent = `${currentValue}/5 · ${labels[currentValue] || ''}`;
+          } else {
+            scaleLabel.textContent = 'Pilih 1–5';
+          }
+        }
+      });
+
+      star.addEventListener('click', () => {
+        const value = parseInt(star.dataset.value);
+        formAnswers[questionKey] = value;
+
+        // Update visual state
+        stars.forEach((s, idx) => {
+          if (idx < value) {
+            s.classList.add('is-filled');
+          } else {
+            s.classList.remove('is-filled');
+          }
+        });
+
+        // Update hidden radio
+        const radio = ratingGroup.querySelector(`input[value="${value}"]`);
+        if (radio) radio.checked = true;
+
+        // Update scale label
+        scaleLabel.textContent = `${value}/5 · ${labels[value] || ''}`;
+
+        updateScorePreview(container, formAnswers);
+      });
+
+      star.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const currentIdx = Array.from(stars).indexOf(star);
+          const newIdx = e.key === 'ArrowRight' ? Math.min(currentIdx + 1, 4) : Math.max(currentIdx - 1, 0);
+          stars[newIdx].click();
+          stars[newIdx].focus();
+        }
+      });
+    });
+  });
+
+  // Quick chips
+  container.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const textarea = container.querySelector('#reflection-notes');
+      const current = textarea.value.trim();
+      const addition = chip.textContent;
+      textarea.value = current ? current + ' ' + addition : addition;
+      textarea.focus();
+    });
+  });
+
   // Form submission
   const form = container.querySelector('#reflection-form');
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(form);
-      
+
       // Validate all questions answered
       const answers = {};
       QUESTIONS.forEach(q => {
@@ -392,6 +712,43 @@ function addEventListeners(container, studentId, thisWeekReflection) {
       window.location.reload();
     }
   });
+
+  // Insight action links
+  container.querySelectorAll('.insight-action-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      if (href.startsWith('#')) {
+        navigate(href.slice(1));
+      }
+    });
+  });
+}
+
+function updateScorePreview(container, answers) {
+  const preview = container.querySelector('.score-preview');
+  const previewText = preview.querySelector('.preview-text');
+  const previewScore = preview.querySelector('.preview-score');
+
+  const filledCount = Object.values(answers).filter(v => v > 0).length;
+
+  if (filledCount === 0) {
+    previewText.textContent = t('selectRatingsPreview');
+    previewScore.hidden = true;
+  } else if (filledCount < 4) {
+    previewText.textContent = t('partialRatingsPreview', { count: filledCount });
+    previewScore.hidden = true;
+  } else {
+    const avg = Object.values(answers).reduce((a, b) => a + b, 0) / 4;
+    previewText.textContent = t('averageScorePreview');
+    previewScore.textContent = `${avg.toFixed(1)} / 5.0`;
+    previewScore.hidden = false;
+    previewScore.className = `preview-score ${avg >= 4 ? 'high' : avg >= 3 ? 'medium' : 'low'}`;
+  }
+}
+
+function getLanguage() {
+  return document.documentElement.lang || 'id';
 }
 
 export async function init(container, route) {

@@ -5,7 +5,17 @@
  */
 
 import { settingsRepo } from '../store.js';
-import { formatHours, startOfDay, endOfDay, addDays, diffHours, isSameDay, getDatesInRange } from '../utils/date.js';
+import { formatHours, fmtHours, startOfDay, endOfDay, addDays, diffHours, isSameDay, getDatesInRange } from '../utils/date.js';
+
+/**
+ * Parse ISO date string (YYYY-MM-DD) as local date (not UTC)
+ * @param {string} isoDate - Date string in YYYY-MM-DD format
+ * @returns {Date} Local date at midnight
+ */
+function parseLocalDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
 
 /**
  * Default thresholds (can be overridden by Admin settings)
@@ -55,7 +65,8 @@ function calculateRemainingHours(task) {
  */
 function isOverdue(task, now) {
   if (task.status === 'Completed') return false;
-  return new Date(task.dueDate) < now;
+  const due = startOfDay(parseLocalDate(task.dueDate.split('T')[0]));
+  return due < startOfDay(now);
 }
 
 /**
@@ -67,7 +78,7 @@ function isOverdue(task, now) {
  */
 function isDueInWindow(task, windowStart, windowEnd) {
   if (task.status === 'Completed') return false;
-  const due = new Date(task.dueDate);
+  const due = startOfDay(parseLocalDate(task.dueDate.split('T')[0]));
   return due >= windowStart && due <= windowEnd;
 }
 
@@ -122,8 +133,8 @@ function calculateAvailableHours(availability, now, windowDays) {
   let totalHours = 0;
 
   availability.forEach(record => {
-    const recordStart = startOfDay(new Date(record.periodStart));
-    const recordEnd = endOfDay(new Date(record.periodEnd));
+    const recordStart = startOfDay(parseLocalDate(record.periodStart));
+    const recordEnd = endOfDay(parseLocalDate(record.periodEnd));
 
     // Check overlap
     const overlapStart = new Date(Math.max(recordStart, windowStart));
@@ -237,7 +248,7 @@ function generateReasons(params) {
 
   // Ratio reason
   if (availableHours > 0) {
-    const ratioText = `${formatHours(totalTaskHours)} vs ${formatHours(availableHours)} (${workloadRatio.toFixed(1)}%)`;
+    const ratioText = `${fmtHours(totalTaskHours)} vs ${fmtHours(availableHours)} (${workloadRatio.toFixed(1)}%)`;
     if (workloadRatio > thresholds.ratioHigh) {
       reasons.push(`ratio_high:${ratioText}:${thresholds.ratioHigh}`);
     } else if (workloadRatio >= thresholds.ratioModerate) {
@@ -246,7 +257,7 @@ function generateReasons(params) {
       reasons.push(`ratio_low:${ratioText}:${thresholds.ratioModerate}`);
     }
   } else if (totalTaskHours > 0) {
-    reasons.push(`no_availability:${formatHours(totalTaskHours)}`);
+    reasons.push(`no_availability:${fmtHours(totalTaskHours)}`);
   }
 
   // Collision reason - store as structured data for i18n

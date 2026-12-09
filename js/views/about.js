@@ -1,5 +1,5 @@
 /**
- * AOEWS About View
+ * SWBCS About View
  * Purpose, scope table, disclaimer, traceability table
  */
 

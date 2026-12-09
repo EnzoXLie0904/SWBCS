@@ -1,0 +1,386 @@
+/* ==========================================================================
+   AOEWS Courses Page Styles
+   Scoped under .courses-page to avoid conflicts
+   ========================================================================== */
+
+/* --- Page Header --- */
+.courses-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.courses-page .page-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.courses-page .page-subtitle {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  line-height: var(--leading-normal);
+}
+
+.courses-page .page-actions {
+  flex-shrink: 0;
+}
+
+.courses-page .page-actions .btn-primary {
+  align-self: center;
+  height: 40px;
+  padding: 0 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --- Courses Grid --- */
+.courses-page .courses-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Responsive grid */
+@media (max-width: 1024px) {
+  .courses-page .courses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .courses-page .courses-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Course Card --- */
+.courses-page .course-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.courses-page .course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Accent strip at top */
+.courses-page .course-card::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: var(--course-color);
+}
+
+/* Course Card Header */
+.courses-page .course-card-header {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.courses-page .course-color-indicator {
+  display: none; /* Hidden since we use ::before accent strip */
+}
+
+.courses-page .course-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Course code badge/pill */
+.courses-page .course-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  white-space: nowrap;
+}
+
+.courses-page .course-code::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--course-color);
+  flex-shrink: 0;
+}
+
+/* Course name */
+.courses-page .course-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Course Stats */
+.courses-page .course-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 20px;
+}
+
+.courses-page .course-stat {
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.courses-page .course-stat-value {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  line-height: 1.2;
+}
+
+.courses-page .course-stat-value.active-count {
+  color: var(--color-moderate);
+}
+
+.courses-page .course-stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  margin-top: 2px;
+}
+
+/* Course Actions Footer */
+.courses-page .course-actions {
+  margin-top: auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.courses-page .course-actions .btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.courses-page .course-actions .btn-ghost {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+
+.courses-page .course-actions .btn-ghost:hover {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent);
+}
+
+.courses-page .course-actions .btn-ghost.text-danger,
+.courses-page .course-actions .btn-ghost[aria-label*="delete"],
+.courses-page .course-actions .btn-ghost[data-action="delete"] {
+  color: var(--color-high);
+  border-color: var(--color-high-border);
+}
+
+.courses-page .course-actions .btn-ghost.text-danger:hover,
+.courses-page .course-actions .btn-ghost[aria-label*="delete"]:hover,
+.courses-page .course-actions .btn-ghost[data-action="delete"]:hover {
+  background: var(--color-high-bg);
+  border-color: var(--color-high);
+  color: var(--color-high);
+}
+
+.courses-page .course-actions .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Empty State --- */
+.courses-page .empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.courses-page .empty-state-card .icon {
+  opacity: 0.5;
+  margin-bottom: var(--space-4);
+}
+
+.courses-page .empty-state-card h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  margin-bottom: var(--space-2);
+}
+
+.courses-page .empty-state-card p {
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-6);
+}
+
+/* --- Modal: Color Picker (target #course-form in modal, not .courses-page) --- */
+#course-form .color-picker,
+.modal #course-form .color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+#course-form .color-option,
+.modal #course-form .color-option {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-color: var(--swatch-color);
+  border: 2px solid transparent;
+  outline: none;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+}
+
+#course-form .color-option:hover:not(:disabled),
+.modal #course-form .color-option:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-md);
+}
+
+#course-form .color-option:focus-visible,
+.modal #course-form .color-option:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Selected state - using :has for modern browsers, with .selected class fallback */
+#course-form .color-option:has(input:checked),
+#course-form .color-option.selected,
+.modal #course-form .color-option:has(input:checked),
+.modal #course-form .color-option.selected {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--swatch-color);
+  transform: scale(1.08);
+}
+
+#course-form .color-option:disabled,
+.modal #course-form .color-option:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+#course-form .color-option .icon,
+.modal #course-form .color-option .icon {
+  width: 16px;
+  height: 16px;
+  stroke: white;
+  stroke-width: 3;
+}
+
+/* Modal form adjustments for course modal */
+#course-form .form-group,
+.modal #course-form .form-group {
+  margin-bottom: var(--space-4);
+}
+
+#course-form .form-label,
+.modal #course-form .form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
+  margin-bottom: var(--space-2);
+}
+
+#course-form .form-label .required,
+.modal #course-form .form-label .required {
+  color: var(--color-high);
+  margin-left: 2px;
+}
+
+#course-form .form-input,
+.modal #course-form .form-input {
+  width: 100%;
+  height: 40px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+#course-form .form-input:focus,
+.modal #course-form .form-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+#course-form .form-input::placeholder,
+.modal #course-form .form-input::placeholder {
+  color: var(--color-ink-muted);
+}
+
+/* Error state for form inputs */
+#course-form .form-input.input-error,
+.modal #course-form .form-input.input-error {
+  border-color: var(--color-high);
+  box-shadow: 0 0 0 3px var(--color-high-bg);
+}
+
+#course-form .form-error,
+.modal #course-form .form-error {
+  font-size: var(--text-xs);
+  color: var(--color-high);
+  margin-top: var(--space-1);
+  min-height: 1.2em;
+}

@@ -1,0 +1,964 @@
+/* ==========================================================================
+   AOEWS Analysis Page Styles
+   Scoped under .analysis-page to avoid conflicts
+   ========================================================================== */
+
+/* --- Page Header --- */
+.analysis-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.analysis-page .page-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.analysis-page .page-subtitle {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  line-height: var(--leading-normal);
+}
+
+.analysis-page .page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.analysis-page .page-actions .btn {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* --- Window Selector Bar --- */
+.analysis-page .window-selector-bar {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.analysis-page .window-selector-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.analysis-page .window-selector-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.analysis-page .window-selector-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.analysis-page .window-selector-buttons {
+  display: inline-flex;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+}
+
+.analysis-page .window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  height: 32px;
+}
+
+.analysis-page .window-btn:hover {
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+  border-color: var(--color-border);
+}
+
+.analysis-page .window-btn[aria-checked="true"],
+.analysis-page .window-btn.active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.analysis-page .window-selector-date {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+/* --- Risk Assessment: Gauge + Mini Stats --- */
+.analysis-page .risk-overview-grid {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .analysis-page .risk-overview-grid {
+    grid-template-columns: minmax(260px, 320px) 1fr;
+  }
+}
+
+.analysis-page .risk-gauge-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.analysis-page .gauge-container {
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+}
+
+.analysis-page .gauge-container svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.analysis-page .risk-badge-container {
+  display: flex;
+  justify-content: center;
+}
+
+.analysis-page .risk-badge.large {
+  font-size: 0.9375rem;
+  padding: 8px 20px;
+  border-radius: 999px;
+}
+
+/* Mini Stats 2x2 */
+.analysis-page .risk-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .analysis-page .risk-mini-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.analysis-page .mini-stat {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.analysis-page .mini-stat-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.analysis-page .mini-stat-label {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* --- Risk Reasons --- */
+.analysis-page .reasons-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analysis-page .reason-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-accent);
+}
+
+.analysis-page .reason-item .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.analysis-page .reason-item span {
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+/* Risk-specific border colors for reasons */
+.analysis-page .reason-item[data-reason="ratio"] {
+  border-left-color: var(--color-moderate);
+}
+.analysis-page .reason-item[data-reason="collision"] {
+  border-left-color: var(--color-high);
+}
+.analysis-page .reason-item[data-reason="overdue"] {
+  border-left-color: var(--color-high);
+}
+.analysis-page .reason-item[data-reason="no-availability"] {
+  border-left-color: var(--color-high);
+}
+
+/* --- Calculation Breakdown Steps --- */
+.analysis-page .breakdown-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analysis-page .breakdown-step {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.analysis-page .step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.analysis-page .step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.analysis-page .step-header-text h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 4px 0;
+}
+
+.analysis-page .step-desc {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.analysis-page .step-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.analysis-page .step-summary {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* --- Step 1: Pending Tasks Table --- */
+.analysis-page .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.analysis-page .breakdown-table,
+.analysis-page .analysis-task-table,
+.analysis-page .thresholds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  table-layout: auto;
+}
+
+.analysis-page .breakdown-table th,
+.analysis-page .analysis-task-table th,
+.analysis-page .thresholds-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+  background: var(--color-accent-light);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.analysis-page .breakdown-table td,
+.analysis-page .analysis-task-table td,
+.analysis-page .thresholds-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.analysis-page .breakdown-table tbody tr:last-child td,
+.analysis-page .analysis-task-table tbody tr:last-child td,
+.analysis-page .thresholds-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.analysis-page .breakdown-table td:last-child,
+.analysis-page .analysis-task-table td:last-child {
+  text-align: right;
+}
+
+/* Numeric columns right-aligned with monospace */
+.analysis-page .breakdown-table td:nth-child(4),
+.analysis-page .breakdown-table td:nth-child(5),
+.analysis-page .breakdown-table td:nth-child(6),
+.analysis-page .analysis-task-table td:nth-child(4),
+.analysis-page .analysis-task-table td:nth-child(5),
+.analysis-page .analysis-task-table td:nth-child(6),
+.analysis-page .thresholds-table td:nth-child(2),
+.analysis-page .thresholds-table td:nth-child(3) {
+  font-family: var(--font-mono);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Also align th for numeric columns in breakdown-table */
+.analysis-page .breakdown-table th:nth-child(4),
+.analysis-page .breakdown-table th:nth-child(5),
+.analysis-page .breakdown-table th:nth-child(6) {
+  text-align: right;
+}
+
+/* Center-align status column in breakdown-table */
+.analysis-page .breakdown-table th:nth-child(7),
+.analysis-page .breakdown-table td:nth-child(7) {
+  text-align: center;
+}
+
+/* Course column (column 2) - consistent left alignment & padding in both tables */
+.analysis-page .breakdown-table th:nth-child(2),
+.analysis-page .breakdown-table td:nth-child(2),
+.analysis-page .analysis-task-table th:nth-child(2),
+.analysis-page .analysis-task-table td:nth-child(2) {
+  text-align: left;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.analysis-page .breakdown-table .excluded {
+  opacity: 0.5;
+}
+
+.analysis-page .breakdown-table .overdue td,
+.analysis-page .analysis-task-table .overdue td {
+  color: var(--color-high);
+}
+
+.analysis-page .breakdown-table .overdue td:first-child,
+.analysis-page .analysis-task-table .overdue td:first-child {
+  font-weight: 500;
+}
+
+/* --- Step 2: Availability Items --- */
+.analysis-page .availability-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analysis-page .availability-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+}
+
+.analysis-page .availability-item-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.analysis-page .availability-period {
+  font-size: 0.875rem;
+  color: var(--color-ink);
+}
+
+.analysis-page .availability-hours-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+/* --- Step 3: Formula Box --- */
+.analysis-page .formula-box {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.analysis-page .calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.analysis-page .calc-row:not(:last-child) {
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.analysis-page .calc-row.calc-divider {
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 2px solid var(--color-border);
+  border-bottom: none;
+  font-weight: 700;
+}
+
+.analysis-page .calc-label {
+  color: var(--color-ink-muted);
+}
+
+.analysis-page .calc-value {
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Step 4: Collision Detail --- */
+.analysis-page .collision-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.analysis-page .collision-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.analysis-page .collision-stat strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+.analysis-page .collision-stat span {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.analysis-page .collision-window {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+  margin-bottom: 12px;
+}
+
+.analysis-page .collision-window strong {
+  color: var(--color-ink);
+}
+
+.analysis-page .collision-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.analysis-page .collision-task-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--color-high-bg);
+  color: var(--color-high);
+  border: 1px solid var(--color-high-border);
+  white-space: nowrap;
+}
+
+/* --- Step 5: Thresholds Table --- */
+.analysis-page .thresholds-table {
+  table-layout: fixed;
+}
+
+.analysis-page .thresholds-table th:nth-child(1),
+.analysis-page .thresholds-table td:nth-child(1) {
+  width: 42%;
+  text-align: left;
+}
+
+.analysis-page .thresholds-table th:nth-child(2),
+.analysis-page .thresholds-table td:nth-child(2) {
+  width: 20%;
+  text-align: left;
+}
+
+.analysis-page .thresholds-table th:nth-child(3),
+.analysis-page .thresholds-table td:nth-child(3) {
+  width: 18%;
+  text-align: right;
+}
+
+.analysis-page .thresholds-table th:nth-child(4),
+.analysis-page .thresholds-table td:nth-child(4) {
+  width: 20%;
+  text-align: center;
+}
+
+.analysis-page .thresholds-table td:last-child {
+  text-align: center;
+}
+
+/* Badge variants for threshold results */
+.analysis-page .badge-warning {
+  background: var(--color-moderate-bg);
+  color: var(--color-moderate);
+  border: 1px solid var(--color-moderate-border);
+}
+
+.analysis-page .badge-danger {
+  background: var(--color-high-bg);
+  color: var(--color-high);
+  border: 1px solid var(--color-high-border);
+}
+
+.analysis-page .badge-success {
+  background: var(--color-low-bg);
+  color: var(--color-low);
+  border: 1px solid var(--color-low-border);
+}
+
+.analysis-page .badge-muted {
+  background: var(--color-accent-light);
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+}
+
+.analysis-page .badge-neutral {
+  background: var(--color-bg);
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+}
+
+/* Priority badges */
+.analysis-page .badge-low {
+  background: var(--color-low-bg);
+  color: var(--color-low);
+  border: 1px solid var(--color-low-border);
+}
+
+.analysis-page .badge-medium,
+.analysis-page .badge-moderate {
+  background: var(--color-moderate-bg);
+  color: var(--color-moderate);
+  border: 1px solid var(--color-moderate-border);
+}
+
+.analysis-page .badge-high {
+  background: var(--color-high-bg);
+  color: var(--color-high);
+  border: 1px solid var(--color-high-border);
+}
+
+/* Status badges */
+.analysis-page .badge-not-started {
+  background: var(--color-accent-light);
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+}
+
+.analysis-page .badge-in-progress {
+  background: var(--color-moderate-bg);
+  color: var(--color-moderate);
+  border: 1px solid var(--color-moderate-border);
+}
+
+.analysis-page .badge-completed {
+  background: var(--color-low-bg);
+  color: var(--color-low);
+  border: 1px solid var(--color-low-border);
+}
+
+/* --- Daily Breakdown Chart --- */
+.analysis-page .chart-container {
+  width: 100%;
+  height: auto;
+}
+
+.analysis-page .chart-container svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Chart legend (HTML) - matches Dashboard */
+.analysis-page .dash-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 8px 0;
+}
+
+.analysis-page .dash-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--color-ink);
+}
+
+.analysis-page .dash-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--legend-color);
+  flex-shrink: 0;
+}
+
+.analysis-page .dash-legend-swatch[data-legend-type="line"] {
+  width: 24px;
+  height: 2px;
+  border-radius: 1px;
+  border: none;
+  background: none;
+  border-bottom: 2px dashed var(--legend-color);
+}
+
+/* --- Task Details Table --- */
+/* Task Details Table - auto layout with proper alignment */
+.analysis-page .analysis-task-table th:nth-child(1),
+.analysis-page .analysis-task-table td:nth-child(1) {
+  min-width: 210px;
+  text-align: left;
+  white-space: normal;
+}
+
+.analysis-page .analysis-task-table th:nth-child(2),
+.analysis-page .analysis-task-table td:nth-child(2),
+.analysis-page .analysis-task-table th:nth-child(3),
+.analysis-page .analysis-task-table td:nth-child(3),
+.analysis-page .analysis-task-table th:nth-child(4),
+.analysis-page .analysis-task-table td:nth-child(4),
+.analysis-page .analysis-task-table th:nth-child(5),
+.analysis-page .analysis-task-table td:nth-child(5),
+.analysis-page .analysis-task-table th:nth-child(6),
+.analysis-page .analysis-task-table td:nth-child(6),
+.analysis-page .analysis-task-table th:nth-child(7),
+.analysis-page .analysis-task-table td:nth-child(7),
+.analysis-page .analysis-task-table th:nth-child(8),
+.analysis-page .analysis-task-table td:nth-child(8),
+.analysis-page .analysis-task-table th:nth-child(9),
+.analysis-page .analysis-task-table td:nth-child(9) {
+  white-space: nowrap;
+}
+
+/* Numeric columns right-aligned with monospace */
+.analysis-page .analysis-task-table th:nth-child(4),
+.analysis-page .analysis-task-table td:nth-child(4),
+.analysis-page .analysis-task-table th:nth-child(5),
+.analysis-page .analysis-task-table td:nth-child(5),
+.analysis-page .analysis-task-table th:nth-child(6),
+.analysis-page .analysis-task-table td:nth-child(6) {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Center-aligned columns: Priority, Status, Analisis */
+.analysis-page .analysis-task-table th:nth-child(7),
+.analysis-page .analysis-task-table td:nth-child(7),
+.analysis-page .analysis-task-table th:nth-child(8),
+.analysis-page .analysis-task-table td:nth-child(8),
+.analysis-page .analysis-task-table th:nth-child(9),
+.analysis-page .analysis-task-table td:nth-child(9) {
+  text-align: center;
+}
+
+/* Left-aligned columns: Task, Course, Due Date */
+.analysis-page .analysis-task-table th:nth-child(1),
+.analysis-page .analysis-task-table td:nth-child(1),
+.analysis-page .analysis-task-table th:nth-child(2),
+.analysis-page .analysis-task-table td:nth-child(2),
+.analysis-page .analysis-task-table th:nth-child(3),
+.analysis-page .analysis-task-table td:nth-child(3) {
+  text-align: left;
+}
+
+.analysis-page .analysis-task-table td {
+  font-size: 0.8125rem;
+}
+
+/* Course pill - uniform in both Step 1 & Task Details tables */
+.analysis-page .analysis-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 84px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.analysis-page .analysis-course-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--course-color);
+  flex-shrink: 0;
+}
+
+.analysis-page .analysis-course-code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* Priority badge consistency */
+.analysis-page .badge-low,
+.analysis-page .badge-medium,
+.analysis-page .badge-high {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* --- Disclaimer Card --- */
+.analysis-page .disclaimer-card {
+  margin-top: 20px;
+  width: 100%;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  background: var(--color-accent-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.analysis-page .disclaimer-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  text-align: left;
+  padding: 16px 20px;
+}
+
+.analysis-page .disclaimer-icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+  margin-top: 2px;
+}
+
+.analysis-page .disclaimer-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.analysis-page .disclaimer-text p {
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* --- Card Base --- */
+.analysis-page .card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.analysis-page .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.analysis-page .card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.analysis-page .card-body {
+  padding: 20px;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 640px) {
+  .analysis-page .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .analysis-page .page-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .analysis-page .window-selector-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .analysis-page .risk-mini-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-page .collision-stats {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .analysis-page .breakdown-table th:nth-child(2),
+  .analysis-page .breakdown-table td:nth-child(2),
+  .analysis-page .analysis-task-table th:nth-child(2),
+  .analysis-page .analysis-task-table td:nth-child(2),
+  .analysis-page .analysis-task-table th:nth-child(8),
+  .analysis-page .analysis-task-table td:nth-child(8),
+  .analysis-page .analysis-task-table th:nth-child(9),
+  .analysis-page .analysis-task-table td:nth-child(9) {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .analysis-page .risk-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-page .gauge-container {
+    max-width: 100%;
+  }
+}
+
+/* --- Print Styles --- */
+@media print {
+  .analysis-page .page-header .page-actions,
+  .analysis-page .window-selector-bar,
+  .analysis-page .window-btn,
+  .analysis-page [data-action="print"],
+  .analysis-page [data-action="save-report"] {
+    display: none !important;
+  }
+
+  .analysis-page .card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none;
+    border-color: #ccc;
+  }
+
+  .analysis-page .breakdown-step {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .analysis-page .table-responsive {
+    overflow-x: visible;
+  }
+
+  .analysis-page .disclaimer-content {
+    background: #f5f5f5;
+    border-color: #ddd;
+  }
+}

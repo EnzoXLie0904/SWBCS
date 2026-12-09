@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AOEWS Print Styles
+   SWBCS Print Styles
    Optimized for printing Analysis page and reports
    ========================================================================== */
 
@@ -346,7 +346,7 @@
   @page {
     margin: 2cm;
     @top-center {
-      content: "AOEWS - Academic Overload Early Warning System";
+      content: "SWBCS - Student Well-being & Behavioral Competency Support System";
       font-size: 10pt;
       color: #666;
     }

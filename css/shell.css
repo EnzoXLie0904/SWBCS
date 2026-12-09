@@ -3,45 +3,91 @@
    App shell, sidebar, topbar, and user card styles
    ========================================================================== */
 
-/* --- App Shell: Sidebar --- */
-.app-sidebar {
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  overflow-y: auto;
-  min-width: 0;
+/* --- App Shell: Sidebar (Desktop >= 1024px) --- */
+@media (min-width: 1024px) {
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: var(--z-sidebar);
+    background: var(--color-bg);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .app-sidebar > .sidebar-header {
+    flex: 0 0 auto;
+  }
+
+  .app-sidebar > .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-sidebar > .sb-user,
+  .app-sidebar > .login-prompt {
+    flex: 0 0 auto;
+  }
 }
 
-.app-sidebar > nav,
-.sidebar-nav {
-  flex: 1 1 auto;
-  min-height: 0;
+/* --- Mobile Sidebar Drawer (< 1024px) --- */
+@media (max-width: 1023px) {
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    transform: translateX(-100%);
+    z-index: var(--z-sidebar);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* Collapsed sidebar state (future use) */
+.app-sidebar.collapsed {
+  width: var(--sidebar-collapsed);
 }
 
 /* --- User Card (sb-user) --- */
 .sb-user {
-  flex: none;
-  margin: auto 0.75rem 0.75rem;
+  flex: 0 0 auto;
+  margin: 0 0.75rem 0.75rem;
+  margin-top: auto;
   padding: 0.75rem;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-bg);
+  background: var(--color-card);
 }
 
 .sb-user-row {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px;
-  gap: 0.75rem;
+  display: flex;
   align-items: center;
+  gap: 0.75rem;
+  width: 100%;
   min-width: 0;
 }
 
 .sb-avatar {
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -50,24 +96,33 @@
 }
 
 .sb-user-info {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.sb-user-info strong,
+.sb-user-info strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
 .sb-user-info small {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.sb-user-info small {
   color: var(--color-ink-muted);
+  font-size: 0.75rem;
 }
 
 .sb-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   background: transparent;
@@ -91,15 +146,122 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
+  width: 100%;
   min-width: 0;
 }
 
 .sb-user-actions .btn {
   min-width: 0;
   width: 100%;
-  padding: 0.4rem 0.5rem;
-  font-size: 0.8125rem;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.75rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* --- App Footer --- */
+.app-footer {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.app-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-footer-disclaimer {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  line-height: var(--leading-normal);
+}
+
+.app-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.app-footer-link {
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.app-footer-link:hover {
+  color: var(--color-accent);
+}
+
+.app-footer-separator {
+  color: var(--color-border);
+}
+
+.app-footer-version,
+.app-footer-copyright {
+  white-space: nowrap;
+}
+
+/* Mobile: stack footer items */
+@media (max-width: 640px) {
+  .app-footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* --- Public Footer --- */
+.public-footer {
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.public-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.public-footer p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.public-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.public-footer-link {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.public-footer-link:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .public-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
 }

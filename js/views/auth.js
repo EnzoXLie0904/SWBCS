@@ -1,5 +1,5 @@
 /**
- * AOEWS Auth View
+ * SWBCS Auth View
  * Login and Registration forms with validation
  */
 
