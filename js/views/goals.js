@@ -29,9 +29,61 @@ const CATEGORY_COLORS = {
 
 let currentFilterStatus = 'all';
 let currentFilterCategory = 'all';
+let currentSort = 'recent';
 let currentSearch = '';
 let editingGoalId = null;
 let searchDebounceTimer = null;
+
+function isEnglishUI() {
+  return t('navTasks') === 'Tasks';
+}
+
+function formatGoalText(text) {
+  const raw = String(text || '').trim();
+  if (!raw || !isEnglishUI()) return raw;
+
+  const exactMap = new Map([
+    ['Menguasai Struktur Data Lanjutan', 'Master Advanced Data Structures'],
+    ['Tree, Graph, Dynamic Programming - target latihan 5 soal/minggu', 'Trees, Graphs, Dynamic Programming — target 5 practice problems/week'],
+    ['Menyelesaikan Project Portfolio', 'Complete Portfolio Project'],
+    ['Portfolio website + 3 project showcase sudah selesai', 'Portfolio website + 3 project showcases completed'],
+    ['Meningkatkan Manajemen Waktu', 'Improve Time Management'],
+    ['Fokus pada Pomodoro dan time-blocking setiap hari', 'Focus on daily Pomodoro sessions and time-blocking']
+  ]);
+  if (exactMap.has(raw)) return exactMap.get(raw);
+
+  return raw
+    .replace(/^Menguasai Struktur Data Lanjutan$/i, 'Master Advanced Data Structures')
+    .replace(/^Menyelesaikan Project Portfolio$/i, 'Complete Portfolio Project')
+    .replace(/^Meningkatkan Manajemen Waktu$/i, 'Improve Time Management');
+}
+
+function getDeadlineBadgeHtml(targetDateStr, isCompleted) {
+  if (!targetDateStr || isCompleted) return '';
+  const target = new Date(targetDateStr);
+  if (Number.isNaN(target.getTime())) return '';
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  target.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((target - today) / 86400000);
+  const en = isEnglishUI();
+
+  if (diffDays < 0) {
+    const days = Math.abs(diffDays);
+    const label = en ? `Overdue (${days}d)` : `Terlambat (${days}h)`;
+    return `<span class="goal-deadline-pill overdue">${label}</span>`;
+  }
+  if (diffDays === 0) {
+    return `<span class="goal-deadline-pill soon">${en ? 'Due today' : 'Hari ini'}</span>`;
+  }
+  if (diffDays <= 14) {
+    const label = en ? `${diffDays}d left` : `${diffDays} hari lagi`;
+    return `<span class="goal-deadline-pill soon">${label}</span>`;
+  }
+  const label = en ? `${diffDays}d left` : `${diffDays} hari lagi`;
+  return `<span class="goal-deadline-pill normal">${label}</span>`;
+}
 
 export async function render(container, route) {
   const session = getSession();
@@ -40,18 +92,35 @@ export async function render(container, route) {
   const byStudent = goalRepo.getByStudent(studentId);
   const goals = byStudent.length > 0 ? byStudent : goalRepo.getAll();
 
-  const sortedGoals = goals.sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+  const sortedGoals = [...goals].sort((a, b) => {
+    const progA = Number(a.currentProgress ?? a.progress ?? 0);
+    const progB = Number(b.currentProgress ?? b.progress ?? 0);
+    if (currentSort === 'deadline') {
+      const dateA = a.targetDate ? new Date(a.targetDate).getTime() : Number.MAX_SAFE_INTEGER;
+      const dateB = b.targetDate ? new Date(b.targetDate).getTime() : Number.MAX_SAFE_INTEGER;
+      return dateA - dateB;
+    }
+    if (currentSort === 'progress-desc') return progB - progA;
+    if (currentSort === 'progress-asc') return progA - progB;
+    return new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0);
+  });
 
   const filteredGoals = sortedGoals.filter(g => {
     const progress = Number(g.currentProgress ?? g.progress ?? 0);
     const status = progress >= 100 ? 'completed' : (g.status || 'active');
     const cat = g.category || 'productivity';
-    const title = (g.title || '').toLowerCase();
-    const notes = (g.notes || '').toLowerCase();
-    const searchLower = currentSearch.toLowerCase();
+    const rawTitle = (g.title || '').toLowerCase();
+    const rawNotes = (g.notes || '').toLowerCase();
+    const locTitle = formatGoalText(g.title).toLowerCase();
+    const locNotes = formatGoalText(g.notes).toLowerCase();
+    const searchLower = currentSearch.trim().toLowerCase();
     return (currentFilterStatus === 'all' || status === currentFilterStatus) &&
            (currentFilterCategory === 'all' || cat === currentFilterCategory) &&
-           (currentSearch === '' || title.includes(searchLower) || notes.includes(searchLower));
+           (searchLower === '' ||
+             rawTitle.includes(searchLower) ||
+             rawNotes.includes(searchLower) ||
+             locTitle.includes(searchLower) ||
+             locNotes.includes(searchLower));
   });
 
   const totalGoals = goals.length;
@@ -93,8 +162,9 @@ export async function render(container, route) {
         color: var(--color-ink); font-size: 0.85rem; cursor: pointer; min-width: 150px; height: 36px; line-height: normal;
       }
       .goals-toolbar-select:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
-      .goals-toolbar-search { flex: 1; min-width: 200px; max-width: 360px; }
-      .goals-toolbar-search input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-bg); color: var(--color-ink); font-size: 0.85rem; }
+      .goals-toolbar-search { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+      .goals-toolbar-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--color-ink-muted); pointer-events: none; }
+      .goals-toolbar-search input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--color-border); border-radius: 8px; background-color: var(--color-bg); color: var(--color-ink); font-size: 0.85rem; }
       .goals-toolbar-search input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
       .goals-toolbar-search input::placeholder { color: var(--color-ink-muted); opacity: 0.7; }
       .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
@@ -117,16 +187,39 @@ export async function render(container, route) {
       .goal-progress-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .goal-progress-label { font-size: 0.8rem; font-weight: 500; color: var(--color-ink-muted); }
       .goal-progress-badge { font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono); color: var(--color-accent); background: rgba(99, 102, 241, 0.12); padding: 2px 8px; border-radius: 999px; }
-      .goal-progress-bar { height: 8px; background: var(--color-bg); border-radius: 999px; overflow: hidden; }
-      .goal-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent), #8B5CF6); transition: width 0.3s ease; }
-      .goal-progress-fill.complete { background: linear-gradient(90deg, #10B981, #34D399); }
-      .goal-progress-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .goal-progress-slider { flex: 1; min-width: 120px; accent-color: var(--color-accent); height: 6px; }
-      .goal-progress-value { font-size: 0.8rem; font-weight: 600; font-family: var(--font-mono); color: var(--color-ink); min-width: 40px; text-align: right; }
-      .goal-btn-quick { padding: 6px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; background: var(--color-bg); color: var(--color-ink); border-color: var(--color-border); }
-      .goal-btn-quick:hover { background: var(--color-border); }
-      .goal-btn-quick.complete { background: rgba(16, 185, 129, 0.12); color: #10B981; border-color: rgba(16, 185, 129, 0.3); }
-      .goal-btn-quick.complete:hover { background: rgba(16, 185, 129, 0.2); }
+      .goal-deadline-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; font-family: var(--font-mono); }
+      .goal-deadline-pill.normal { background: var(--color-bg); color: var(--color-ink-muted); border: 1px solid var(--color-border); }
+      .goal-deadline-pill.soon { background: rgba(245, 158, 11, 0.14); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.3); }
+      .goal-deadline-pill.overdue { background: rgba(239, 68, 68, 0.14); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+      .goal-progress-badge.complete { color: #10B981; background: rgba(16, 185, 129, 0.14); }
+      .goal-progress-controls { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+      .goal-progress-slider {
+        -webkit-appearance: none; appearance: none;
+        flex: 1; min-width: 110px; height: 8px; border-radius: 999px; cursor: pointer; outline: none;
+        background: linear-gradient(90deg, var(--slider-fill, var(--color-accent)) 0%, var(--slider-fill-end, #8B5CF6) var(--progress-pct, 0%), var(--color-bg) var(--progress-pct, 0%), var(--color-bg) 100%);
+        border: 1px solid var(--color-border);
+      }
+      .goal-progress-slider.complete {
+        --slider-fill: #10B981;
+        --slider-fill-end: #34D399;
+      }
+      .goal-progress-slider::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #ffffff; border: 2px solid var(--slider-fill, var(--color-accent));
+        box-shadow: 0 1px 4px rgba(0,0,0,0.35); cursor: pointer; transition: transform 0.15s ease;
+      }
+      .goal-progress-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+      .goal-progress-slider::-moz-range-thumb {
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #ffffff; border: 2px solid var(--slider-fill, var(--color-accent));
+        box-shadow: 0 1px 4px rgba(0,0,0,0.35); cursor: pointer;
+      }
+      .goal-btn-quick { padding: 6px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-ink); white-space: nowrap; }
+      .goal-btn-quick:hover:not(:disabled) { background: var(--color-border); }
+      .goal-btn-quick:disabled { opacity: 0.42; cursor: not-allowed; }
+      .goal-btn-quick.complete { background: rgba(16, 185, 129, 0.14); color: #10B981; border-color: rgba(16, 185, 129, 0.35); }
+      .goal-btn-quick.complete:hover { background: rgba(16, 185, 129, 0.22); }
       .goal-notes { font-size: 0.8rem; color: var(--color-ink-muted); line-height: 1.5; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-border); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .goals-empty { text-align: center; padding: 60px 24px; color: var(--color-ink-muted); grid-column: 1 / -1; }
       .goals-empty-icon { width: 72px; height: 72px; margin-bottom: 16px; opacity: 0.4; color: var(--color-accent); }
@@ -228,8 +321,18 @@ export async function render(container, route) {
             <option value="all" ${currentFilterCategory === 'all' ? 'selected' : ''}>${t('allCategories')}</option>
           </select>
         </div>
+        <div class="goals-toolbar-group">
+          <span class="goals-toolbar-label">${isEnglishUI() ? 'Sort' : 'Urutkan'}</span>
+          <select class="goals-toolbar-select" data-filter="sort">
+            <option value="recent" ${currentSort === 'recent' ? 'selected' : ''}>${isEnglishUI() ? 'Recently Updated' : 'Terbaru Diperbarui'}</option>
+            <option value="deadline" ${currentSort === 'deadline' ? 'selected' : ''}>${isEnglishUI() ? 'Nearest Deadline' : 'Tenggat Terdekat'}</option>
+            <option value="progress-asc" ${currentSort === 'progress-asc' ? 'selected' : ''}>${isEnglishUI() ? 'Lowest Progress' : 'Progres Terendah'}</option>
+            <option value="progress-desc" ${currentSort === 'progress-desc' ? 'selected' : ''}>${isEnglishUI() ? 'Highest Progress' : 'Progres Tertinggi'}</option>
+          </select>
+        </div>
         <div class="goals-toolbar-group goals-toolbar-search">
-          <input type="search" placeholder="${t('search')}" value="${escapeHtml(currentSearch)}" data-filter="search" aria-label="${t('search')}">
+          <svg class="goals-toolbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="search" placeholder="${isEnglishUI() ? 'Search goals or notes...' : 'Cari target atau catatan...'}" value="${escapeHtml(currentSearch)}" data-filter="search" aria-label="${t('search')}">
         </div>
       </div>
 
@@ -240,7 +343,15 @@ export async function render(container, route) {
           const cat = goal.category || 'productivity';
           const catLabel = CATEGORIES.find(c => c.key === cat)?.label || 'catProductivity';
           const catColors = CATEGORY_COLORS[cat] || CATEGORY_COLORS.productivity;
-          const targetDate = goal.targetDate ? new Date(goal.targetDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+          const targetDate = goal.targetDate
+            ? new Date(goal.targetDate).toLocaleDateString(isEnglishUI() ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+            : '-';
+          const deadlineBadge = getDeadlineBadgeHtml(goal.targetDate, status === 'completed');
+          const displayTitle = formatGoalText(goal.title);
+          const displayNotes = formatGoalText(goal.notes);
+          const doneLabel = progress >= 100
+            ? (isEnglishUI() ? '✓ Done' : '✓ Selesai')
+            : (t('statusCompleted') || 'Selesai');
           return `
             <article class="goal-card" data-goal-id="${goal.id}">
               <div class="goal-card-header">
@@ -257,29 +368,26 @@ export async function render(container, route) {
                   </button>
                 </div>
               </div>
-              <h3 class="goal-title">${escapeHtml(goal.title)}</h3>
+              <h3 class="goal-title">${escapeHtml(displayTitle)}</h3>
               <div class="goal-meta">
                 <span class="goal-meta-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                   ${targetDate}
                 </span>
+                ${deadlineBadge}
               </div>
               <div class="goal-progress">
                 <div class="goal-progress-header">
                   <span class="goal-progress-label">${t('goalProgress')}</span>
-                  <span class="goal-progress-badge">${progress}%</span>
-                </div>
-                <div class="goal-progress-bar" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="${t('goalProgress')}: ${progress}%">
-                  <div class="goal-progress-fill ${progress >= 100 ? 'complete' : ''}" style="width: ${progress}%"></div>
+                  <span class="goal-progress-badge ${progress >= 100 ? 'complete' : ''}">${progress}%</span>
                 </div>
                 <div class="goal-progress-controls">
-                  <input type="range" class="goal-progress-slider" min="0" max="100" step="5" value="${progress}" data-action="update-progress" aria-label="${t('goalProgress')}">
-                  <span class="goal-progress-value">${progress}%</span>
-                  <button class="goal-btn-quick" data-action="quick-plus10" aria-label="+10%">+10%</button>
-                  <button class="goal-btn-quick ${progress >= 100 ? 'complete' : ''}" data-action="quick-complete" aria-label="${t('statusCompleted') || 'Selesai'}">${progress >= 100 ? '✓' : t('statusCompleted') || 'Selesai'}</button>
+                  <input type="range" class="goal-progress-slider ${progress >= 100 ? 'complete' : ''}" style="--progress-pct: ${progress}%" min="0" max="100" step="5" value="${progress}" data-action="update-progress" aria-label="${t('goalProgress')}: ${progress}%">
+                  <button class="goal-btn-quick" data-action="quick-plus10" aria-label="+10%" ${progress >= 100 ? 'disabled' : ''}>+10%</button>
+                  <button class="goal-btn-quick ${progress >= 100 ? 'complete' : ''}" data-action="quick-complete" aria-label="${doneLabel}">${doneLabel}</button>
                 </div>
               </div>
-              ${goal.notes ? `<p class="goal-notes">${escapeHtml(goal.notes)}</p>` : ''}
+              ${displayNotes ? `<p class="goal-notes">${escapeHtml(displayNotes)}</p>` : ''}
             </article>
           `;
         }).join('') : `
@@ -310,6 +418,12 @@ function addEventListeners(container, studentId) {
   // Filter category
   container.querySelector('[data-filter="category"]')?.addEventListener('change', e => {
     currentFilterCategory = e.target.value;
+    render(container);
+  });
+
+  // Sort goals
+  container.querySelector('[data-filter="sort"]')?.addEventListener('change', e => {
+    currentSort = e.target.value;
     render(container);
   });
 
@@ -358,17 +472,22 @@ function addEventListeners(container, studentId) {
       const goalId = card?.dataset.goalId;
       if (!goalId) return;
       const val = parseInt(e.target.value);
-      e.target.nextElementSibling.textContent = `${val}%`;
-      const fill = card.querySelector('.goal-progress-fill');
-      if (fill) fill.style.width = `${val}%`;
+      e.target.style.setProperty('--progress-pct', `${val}%`);
+      if (val >= 100) e.target.classList.add('complete');
+      else e.target.classList.remove('complete');
       const badge = card.querySelector('.goal-progress-badge');
-      if (badge) badge.textContent = `${val}%`;
-      if (val >= 100) fill.classList.add('complete');
-      else fill.classList.remove('complete');
+      if (badge) {
+        badge.textContent = `${val}%`;
+        badge.classList.toggle('complete', val >= 100);
+      }
+      const plus10Btn = card.querySelector('[data-action="quick-plus10"]');
+      if (plus10Btn) plus10Btn.disabled = val >= 100;
       const completeBtn = card.querySelector('[data-action="quick-complete"]');
       if (completeBtn) {
-        if (val >= 100) completeBtn.classList.add('complete');
-        else completeBtn.classList.remove('complete');
+        completeBtn.classList.toggle('complete', val >= 100);
+        completeBtn.textContent = val >= 100
+          ? (isEnglishUI() ? '✓ Done' : '✓ Selesai')
+          : (t('statusCompleted') || 'Selesai');
       }
     });
     slider.addEventListener('change', async e => {
