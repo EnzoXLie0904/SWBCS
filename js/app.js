@@ -177,6 +177,34 @@ function setupGlobalListeners() {
     }
   });
 
+  
+  // Enable smooth pointer drag-to-scroll for wide charts on mobile/desktop DevTools
+  if (!window.__swbcsChartDragScroll) {
+    window.__swbcsChartDragScroll = true;
+    let dragTarget = null;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // native touch swipe handles touch smoothly
+      const scroller = e.target.closest('.dash-chart-wrapper, .analysis-page .chart-container, .history-page .chart-container, .reflection-page .chart-container');
+      if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+      dragTarget = scroller;
+      startX = e.clientX;
+      startScrollLeft = scroller.scrollLeft;
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!dragTarget) return;
+      const dx = e.clientX - startX;
+      dragTarget.scrollLeft = startScrollLeft - dx;
+    });
+
+    const stopDrag = () => { dragTarget = null; };
+    document.addEventListener('pointerup', stopDrag);
+    document.addEventListener('pointercancel', stopDrag);
+  }
+
   // Handle modal close on escape
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

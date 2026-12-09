@@ -603,6 +603,34 @@ function renderLatestStartDatesTable(tasks, courses, now) {
 }
 
 function addEventListeners(container) {
+  // Delegated Show All / Show Less toggle for Per-Task Recommendations
+  container.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-action="toggle-task-recs"]');
+    if (!toggleBtn) return;
+
+    taskRecShowAll = !taskRecShowAll;
+    const studentId = getSession()?.user?.studentId;
+    if (!studentId) return;
+
+    const tasks = taskRepo.getByStudent(studentId);
+    const courses = courseRepo.getByStudent(studentId);
+    const availability = availabilityRepo.getByStudent(studentId);
+    const settings = settingsRepo.getAll();
+    const now = new Date();
+    const windowDays = settings.analysisWindowDays || 7;
+    const allRecs = getAllRecommendations({ tasks, availability, now, windowDays, courses });
+    const perTaskRecs = allRecs.perTask || [];
+
+    const listContainer = container.querySelector('.task-rec-list');
+    const toggleContainer = container.querySelector('.task-rec-toggle');
+    if (listContainer) {
+      listContainer.innerHTML = renderFilteredTaskRecs(perTaskRecs, courses, tasks, allRecs.analysis);
+    }
+    if (toggleContainer) {
+      toggleContainer.outerHTML = renderTaskRecToggle(perTaskRecs);
+    }
+  });
+
   // Refresh
   container.querySelector('[data-action="refresh"]')?.addEventListener('click', () => {
     window.location.reload();
@@ -640,15 +668,7 @@ function addEventListeners(container) {
         listContainer.innerHTML = renderFilteredTaskRecs(perTaskRecs, courses, tasks, allRecs.analysis);
       }
       if (toggleContainer) {
-        toggleContainer.innerHTML = renderTaskRecToggle(perTaskRecs);
-        // Re-attach toggle listener
-        toggleContainer.querySelector('[data-action="toggle-task-recs"]')?.addEventListener('click', () => {
-          taskRecShowAll = !taskRecShowAll;
-          if (listContainer) {
-            listContainer.innerHTML = renderFilteredTaskRecs(perTaskRecs, courses, tasks, allRecs.analysis);
-          }
-          toggleContainer.innerHTML = renderTaskRecToggle(perTaskRecs);
-        });
+        toggleContainer.outerHTML = renderTaskRecToggle(perTaskRecs);
       }
     });
   });

@@ -339,10 +339,6 @@ function buildShell(layoutType) {
             <div class="app-topbar-inner">
               <!-- Left: Logo + hamburger (mobile) OR Page title (desktop) -->
               <div class="topbar-start">
-                <a href="#/dashboard" class="topbar-logo" data-nav="/dashboard" aria-label="SWBCS - Dashboard">
-                  ${ICONS.logo}
-                  <span class="topbar-logo-text">SWBCS</span>
-                </a>
                 <button
                   class="topbar-menu"
                   data-action="toggle-sidebar"
@@ -352,6 +348,10 @@ function buildShell(layoutType) {
                 >
                   ${ICONS.menu}
                 </button>
+                <a href="#/dashboard" class="topbar-logo" data-nav="/dashboard" aria-label="SWBCS - Dashboard">
+                  ${ICONS.logo}
+                  <span class="topbar-logo-text">SWBCS</span>
+                </a>
                 <div class="topbar-page-title" aria-live="polite"></div>
               </div>
 

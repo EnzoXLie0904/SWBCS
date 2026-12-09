@@ -5,6 +5,8 @@
 
 const translations = {
   id: {
+    expandAll: 'Buka Semua',
+    collapseAll: 'Tutup Semua',
     analysisRules: 'Aturan: Rasio > 100% atau tabrakan ≥ 3 = Tinggi; Rasio 75-100% atau tabrakan = 2 = Sedang; Lainnya = Rendah',
     rulesNote: 'Aturan desain awal, bukan standar ilmiah atau ambang batas kesehatan.',
     // App
@@ -27,6 +29,7 @@ const translations = {
     navAdmin: 'Admin',
     navAbout: 'Tentang',
     navAdvisorPortal: 'Portal Advisor',
+    navAdvisorConnect: 'Academic Advisor',
     advisorPortalTitle: "Portal Academic Advisor",
     advisorPortalSubtitle: "Pantau progres akademik mahasiswa yang dibagikan dan kirim rekomendasi pendampingan",
     sendRecommendationBtn: "Kirim Rekomendasi",
@@ -117,7 +120,6 @@ const translations = {
     adminConfirmDeleteBooking: "Hapus data booking ini?",
     adminConfirmDeleteService: "Hapus layanan dukungan ini?",
     adminConfirmDeleteProgram: "Hapus program kompetensi ini?",
-    navAdvisorConnect: 'Academic Advisor',
 
     // Auth
     login: 'Masuk',
@@ -1280,6 +1282,8 @@ const translations = {
   },
 
   en: {
+    expandAll: 'Expand All',
+    collapseAll: 'Collapse All',
     analysisAsOf: 'Analysis as of {date}',
     step1Summary: 'Total task hours: {total} hrs',
     step2Summary: 'Total available hours: {total} hrs',
@@ -1306,6 +1310,7 @@ const translations = {
     navAdmin: 'Admin',
     navAbout: 'About',
     navAdvisorPortal: 'Advisor Portal',
+    navAdvisorConnect: 'Academic Advisor',
     advisorPortalTitle: "Academic Advisor Portal",
     advisorPortalSubtitle: "Monitor shared student academic progress and send guidance recommendations",
     sendRecommendationBtn: "Send Recommendation",
@@ -1396,7 +1401,6 @@ const translations = {
     adminConfirmDeleteBooking: "Delete this booking record?",
     adminConfirmDeleteService: "Delete this support service?",
     adminConfirmDeleteProgram: "Delete this competency program?",
-    navAdvisorConnect: 'Academic Advisor',
 
     // Auth
     login: 'Login',
@@ -2606,6 +2610,9 @@ export function initLanguage() {
 export function toggleLanguage() {
   const next = currentLang === 'id' ? 'en' : 'id';
   setLanguage(next);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('swbcs:language-changed', { detail: { lang: next } }));
+  }
   return next;
 }
 

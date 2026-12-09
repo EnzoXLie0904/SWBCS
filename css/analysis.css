@@ -1053,3 +1053,171 @@
   height: 34px;
   font-size: 0.84rem;
 }
+
+/* === SWBCS Analysis Interactive & Visual Polish === */
+.an-swbcs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.an-swbcs-funds {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.an-swbcs-funds-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.an-swbcs-funds-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.an-swbcs-funds-value {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  color: #34D399;
+}
+
+[data-theme="light"] .an-swbcs-funds-icon {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+}
+
+[data-theme="light"] .an-swbcs-funds-value {
+  color: #059669;
+}
+
+.an-quick-links {
+  margin-top: 0;
+}
+
+/* Hilangkan pseudo-element ::after lama agar tidak dobel chevron */
+.breakdown-step .step-header::after {
+  content: none !important;
+}
+
+.breakdown-step {
+  border-left: 3px solid rgba(99, 102, 241, 0.45);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.breakdown-step:nth-child(2) { border-left-color: rgba(16, 185, 129, 0.5); }
+.breakdown-step:nth-child(3) { border-left-color: rgba(245, 158, 11, 0.55); }
+.breakdown-step:nth-child(4) { border-left-color: rgba(239, 68, 68, 0.55); }
+.breakdown-step:nth-child(5) { border-left-color: rgba(139, 92, 246, 0.65); }
+
+.breakdown-step .step-header {
+  cursor: pointer;
+  user-select: none;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.breakdown-step .step-header:hover {
+  background: rgba(99, 102, 241, 0.06);
+}
+
+.an-step-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.an-step-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.an-pill-indigo {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.32);
+  color: #818CF8;
+}
+
+.an-pill-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: #34D399;
+}
+
+.an-pill-moderate {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #FBBF24;
+}
+
+.an-pill-high {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.34);
+  color: #F87171;
+}
+
+.an-pill-neutral {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-ink-muted);
+}
+
+[data-theme="light"] .an-pill-indigo { color: #4F46E5; }
+[data-theme="light"] .an-pill-emerald { color: #059669; }
+[data-theme="light"] .an-pill-moderate { color: #B45309; }
+[data-theme="light"] .an-pill-high { color: #DC2626; }
+
+.an-step-chevron {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.an-step-chevron::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--color-ink-muted);
+  border-bottom: 2px solid var(--color-ink-muted);
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform 0.2s ease;
+}
+
+.breakdown-step.is-collapsed .an-step-chevron::before {
+  transform: rotate(-45deg);
+}
+
+.breakdown-step .step-header:hover .an-step-chevron {
+  border-color: var(--color-border-strong);
+}

@@ -14,144 +14,159 @@ let currentMode = 'login';
 
 export async function render(container, route) {
   currentMode = route.meta?.mode || 'login';
-  
+  const isEn = t('navTasks') === 'Tasks';
+  const emailPlaceholder = isEn ? 'name@university.edu' : 'nama@universitas.ac.id';
+  const passwordPlaceholder = currentMode === 'register'
+    ? (isEn ? 'Minimum 8 characters' : 'Minimal 8 karakter')
+    : (isEn ? 'Enter your password' : 'Masukkan kata sandi');
+  const namePlaceholder = isEn ? 'e.g. Alex Pratama' : 'cth. Alex Pratama';
+  const confirmPlaceholder = isEn ? 'Re-enter your password' : 'Ulangi kata sandi';
+  const backHomeLabel = isEn ? 'Back to Home' : 'Kembali ke Beranda';
+  const demoHint = isEn
+    ? 'Explore SWBCS instantly with pre-loaded sample data'
+    : 'Jelajahi SWBCS langsung dengan data contoh siap pakai';
+
   container.innerHTML = `
     <div class="auth-page">
-      <div class="auth-card">
-        <div class="auth-header">
-          <div class="auth-icon" aria-hidden="true">
-            <svg class="icon icon--xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="64" height="64">
-              <path d="M3 3v18h18"></path>
-              <path d="M19 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"></path>
-              <line x1="12" y1="9" x2="12" y2="15"></line>
-              <line x1="8" y1="13" x2="16" y2="13"></line>
-            </svg>
-          </div>
-          <h1 class="auth-title">${currentMode === 'register' ? t('register') : t('login')}</h1>
-          <p class="auth-subtitle">${currentMode === 'register' ? t('registerSubtitle') : t('loginSubtitle')}</p>
+      <div class="auth-shell">
+        <div class="auth-top-nav">
+          <a href="#/" class="auth-back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>${backHomeLabel}</span>
+          </a>
         </div>
 
-        <form class="auth-form" id="auth-form" novalidate>
-          ${currentMode === 'register' ? `
-            <div class="form-group">
-              <label for="name" class="form-label">${t('fullName')}</label>
-              <input type="text" id="name" name="name" class="form-input" autocomplete="name" required aria-required="true" aria-describedby="name-error">
-              <span class="form-error" id="name-error" aria-live="polite"></span>
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="auth-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="26" height="26">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
             </div>
-          ` : ''}
-          
-          <div class="form-group">
-            <label for="email" class="form-label">${t('email')}</label>
-            <input type="email" id="email" name="email" class="form-input" autocomplete="email" required aria-required="true" aria-describedby="email-error">
-            <span class="form-error" id="email-error" aria-live="polite"></span>
+            <h1 class="auth-title">${currentMode === 'register' ? t('register') : t('login')}</h1>
+            <p class="auth-subtitle">${currentMode === 'register' ? t('registerSubtitle') : t('loginSubtitle')}</p>
           </div>
 
-          <div class="form-group">
-            <label for="password" class="form-label">${t('password')}</label>
-            <div class="password-input-wrapper">
-              <input type="password" id="password" name="password" class="form-input" autocomplete="${currentMode === 'register' ? 'new-password' : 'current-password'}" required aria-required="true" aria-describedby="password-error">
-              <button type="button" class="password-toggle" aria-label="${t('togglePasswordVisibility')}" aria-pressed="false">
-                <svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                <svg class="icon icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-              </button>
-            </div>
-            <span class="form-error" id="password-error" aria-live="polite"></span>
+          <form class="auth-form" id="auth-form" novalidate>
             ${currentMode === 'register' ? `
-              <div class="password-strength" id="password-strength" aria-live="polite" hidden>
-                <div class="strength-bar"><div class="strength-fill"></div></div>
-                <span class="strength-text"></span>
+              <div class="form-group">
+                <label for="name" class="form-label">${t('fullName')}</label>
+                <input type="text" id="name" name="name" class="form-input" placeholder="${namePlaceholder}" autocomplete="name" required aria-required="true" aria-describedby="name-error">
+                <span class="form-error" id="name-error" aria-live="polite"></span>
               </div>
             ` : ''}
-          </div>
-
-          ${currentMode === 'register' ? `
+            
             <div class="form-group">
-              <label for="confirmPassword" class="form-label">${t('confirmPassword')}</label>
-              <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" autocomplete="new-password" required aria-required="true" aria-describedby="confirm-error">
-              <span class="form-error" id="confirm-error" aria-live="polite"></span>
+              <label for="email" class="form-label">${t('email')}</label>
+              <input type="email" id="email" name="email" class="form-input" placeholder="${emailPlaceholder}" autocomplete="email" required aria-required="true" aria-describedby="email-error">
+              <span class="form-error" id="email-error" aria-live="polite"></span>
             </div>
-          ` : ''}
 
-          <div class="form-group">
-            <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
-              <span class="btn-text">${currentMode === 'register' ? t('register') : t('login')}</span>
-              <span class="btn-loading" hidden>
-                <svg class="icon spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>
-                ${t('loading')}
-              </span>
-            </button>
-          </div>
-        </form>
-
-        <div class="auth-divider">
-          <span>${t('or')}</span>
-        </div>
-
-        <div class="auth-alternatives">
-          ${currentMode === 'login' ? `
-            <button type="button" class="btn btn-secondary btn-block" id="demo-login-btn">
-              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-              </svg>
-              ${t('demoLogin')}
-            </button>
-            <button type="button" class="btn btn-outline btn-block" id="demo-admin-btn">
-              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M12 16v-4"></path>
-                <path d="M12 8h.01"></path>
-              </svg>
-              ${t('demoAdminLogin')}
-            </button>
-
-            <div class="demo-roles-box">
-              <p class="demo-roles-label">${t('quickDemoRoles')}</p>
-              <div class="demo-roles-grid">
-                <button type="button" class="btn btn-sm btn-outline" data-demo-role="student">
-                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                  ${t('roleStudent')}
-                </button>
-                <button type="button" class="btn btn-sm btn-outline" data-demo-role="advisor">
-                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                  ${t('roleAdvisor')}
-                </button>
-                <button type="button" class="btn btn-sm btn-outline" data-demo-role="counselor">
-                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                  ${t('roleCounselor')}
-                </button>
-                <button type="button" class="btn btn-sm btn-outline" data-demo-role="admin">
-                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                  ${t('roleAdmin')}
+            <div class="form-group">
+              <label for="password" class="form-label">${t('password')}</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="password" name="password" class="form-input" placeholder="${passwordPlaceholder}" autocomplete="${currentMode === 'register' ? 'new-password' : 'current-password'}" required aria-required="true" aria-describedby="password-error">
+                <button type="button" class="password-toggle" aria-label="${t('togglePasswordVisibility')}" aria-pressed="false">
+                  <svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  <svg class="icon icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
                 </button>
               </div>
+              <span class="form-error" id="password-error" aria-live="polite"></span>
+              ${currentMode === 'register' ? `
+                <div class="password-strength" id="password-strength" aria-live="polite" hidden>
+                  <div class="strength-bar"><div class="strength-fill"></div></div>
+                  <span class="strength-text"></span>
+                </div>
+              ` : ''}
             </div>
-          ` : `
-            <button type="button" class="btn btn-outline btn-block" id="load-sample-btn">
-              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              ${t('loadSampleData')}
-            </button>
-            <button type="button" class="btn btn-ghost btn-block" id="reset-data-btn">
-              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M3 6h18"></path>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              ${t('resetAllData')}
-            </button>
-          `}
-        </div>
 
-        <p class="auth-switch">
-          ${currentMode === 'login' ? t('noAccount') : t('hasAccount')} 
-          <a href="#" class="auth-switch-link" data-action="switch-mode">
-            ${currentMode === 'login' ? t('register') : t('login')}
-          </a>
-        </p>
+            ${currentMode === 'register' ? `
+              <div class="form-group">
+                <label for="confirmPassword" class="form-label">${t('confirmPassword')}</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="${confirmPlaceholder}" autocomplete="new-password" required aria-required="true" aria-describedby="confirm-error">
+                <span class="form-error" id="confirm-error" aria-live="polite"></span>
+              </div>
+            ` : ''}
+
+            <div class="form-group form-submit-group">
+              <button type="submit" class="btn btn-primary btn-block auth-submit-btn" id="submit-btn">
+                <span class="btn-text">${currentMode === 'register' ? t('register') : t('login')}</span>
+                <span class="btn-loading" hidden>
+                  <svg class="icon spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>
+                  ${t('loading')}
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <div class="auth-divider">
+            <span>${t('or')}</span>
+          </div>
+
+          <div class="auth-alternatives">
+            ${currentMode === 'login' ? `
+              <div class="demo-roles-box">
+                <div class="demo-roles-header">
+                  <p class="demo-roles-label">${t('quickDemoRoles')}</p>
+                  <span class="demo-roles-hint">${demoHint}</span>
+                </div>
+                <div class="demo-roles-grid">
+                  <button type="button" class="demo-role-card" data-demo-role="student">
+                    <span class="demo-role-icon student">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <span class="demo-role-name">${t('roleStudent')}</span>
+                  </button>
+                  <button type="button" class="demo-role-card" data-demo-role="advisor">
+                    <span class="demo-role-icon advisor">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </span>
+                    <span class="demo-role-name">${t('roleAdvisor')}</span>
+                  </button>
+                  <button type="button" class="demo-role-card" data-demo-role="counselor">
+                    <span class="demo-role-icon counselor">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </span>
+                    <span class="demo-role-name">${t('roleCounselor')}</span>
+                  </button>
+                  <button type="button" class="demo-role-card" data-demo-role="admin">
+                    <span class="demo-role-icon admin">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </span>
+                    <span class="demo-role-name">${t('roleAdmin')}</span>
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="auth-register-tools">
+                <button type="button" class="btn btn-outline btn-block" id="load-sample-btn">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  ${t('loadSampleData')}
+                </button>
+                <button type="button" class="btn btn-ghost btn-block" id="reset-data-btn">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  ${t('resetAllData')}
+                </button>
+              </div>
+            `}
+          </div>
+
+          <p class="auth-switch">
+            ${currentMode === 'login' ? t('noAccount') : t('hasAccount')} 
+            <a href="#/${currentMode === 'login' ? 'register' : 'login'}" class="auth-switch-link" data-action="switch-mode">
+              ${currentMode === 'login' ? t('register') : t('login')}
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   `;

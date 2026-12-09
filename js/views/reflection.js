@@ -250,7 +250,7 @@ function calculateStatCards(reflections) {
   if (reflections.length === 0) {
     return {
       avgScore: { value: '—', delta: null, label: t('avgScoreCard') },
-      weeksReflected: { value: '0 minggu', status: t('noWeeksYet'), label: t('weeksReflectedCard') },
+      weeksReflected: { value: `0 ${t('weeks')}`, status: t('noWeeksYet'), label: t('weeksReflectedCard') },
       strongestAspect: { value: '—', aspect: '—', label: t('strongestAspectCard') },
       needsAttention: { value: '—', aspect: '—', label: t('needsAttentionCard') }
     };
@@ -455,7 +455,7 @@ function renderReflectionForm() {
                   <span class="sr-only">${t(`rating${v}`)}</span>
                 </label>
               `).join('')}
-              <span class="rating-scale-label" aria-live="polite">Pilih 1–5</span>
+              <span class="rating-scale-label" aria-live="polite">${t('navTasks') === 'Tasks' ? 'Select 1–5' : 'Pilih 1–5'}</span>
             </div>
           </div>
         `).join('')}
@@ -745,7 +745,7 @@ function addEventListeners(container, studentId, thisWeekReflection, formAnswers
           if (currentValue > 0) {
             scaleLabel.textContent = `${currentValue}/5 · ${labels[currentValue] || ''}`;
           } else {
-            scaleLabel.textContent = 'Pilih 1–5';
+            scaleLabel.textContent = `${t('navTasks') === 'Tasks' ? 'Select 1–5' : 'Pilih 1–5'}`;
           }
         }
       });

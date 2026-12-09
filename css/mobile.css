@@ -4,9 +4,13 @@
    ========================================================================== */
 
 /* Prevent horizontal overflow globally */
+html {
+  scroll-padding-top: 76px;
+}
+
 html, body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.sidebar-drawer-open {
@@ -495,20 +499,56 @@ body.sidebar-drawer-open {
 
 /* --- Portrait Mode: Perbesar & Perjelas Semua Grafik (Swipe Horizontal) --- */
 @media (max-width: 768px) {
+  /* Lock parent containers to screen width so inner chart scrollers activate */
+  .app-shell,
+  .app-column,
+  .app-main,
+  .view-container,
+  .dash-chart-card,
+  .dash-chart-body,
+  .analysis-page .card,
+  .history-page .card,
+  .reflection-page .card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dash-chart-card,
+  .analysis-page .card,
+  .history-page .card,
+  .reflection-page .card {
+    overflow: hidden !important;
+  }
+
+  /* Single outer horizontal scroll viewport per chart */
   .dash-chart-wrapper,
-  #workload-chart,
   .analysis-page .chart-container,
   .history-page .chart-container,
-  .reflection-page .chart-container,
-  .chart-wrapper,
-  .chart-container {
+  .reflection-page .chart-container {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 6px;
+    touch-action: pan-x pan-y;
+    cursor: grab;
+    padding-bottom: 8px;
+  }
+
+  .dash-chart-wrapper:active,
+  .analysis-page .chart-container:active,
+  .history-page .chart-container:active,
+  .reflection-page .chart-container:active {
+    cursor: grabbing;
+  }
+
+  /* Inner wrapper expands to full SVG width without nested scrollbars */
+  #workload-chart {
+    display: block !important;
+    width: max-content !important;
+    min-width: 680px !important;
+    overflow: visible !important;
   }
 
   .dash-chart-wrapper svg,
@@ -517,26 +557,26 @@ body.sidebar-drawer-open {
   .stacked-bar-chart.chart-svg,
   .analysis-page .chart-container svg,
   .history-page .chart-container svg,
-  .chart-wrapper > svg,
-  .chart-container > svg,
   svg.chart-svg {
     display: block !important;
     width: 680px !important;
     min-width: 680px !important;
     max-width: none !important;
     height: auto !important;
+    user-select: none;
   }
 
-  /* Grafik tren Reflection punya viewBox lebih lebar (1000x260) */
+  /* Reflection trend chart has wider viewBox (1000x260) */
   .reflection-page .reflection-chart-svg,
   .reflection-page .chart-container svg {
     width: 760px !important;
     min-width: 760px !important;
     max-width: none !important;
     height: auto !important;
+    user-select: none;
   }
 
-  /* Pastikan gauge lingkaran tetap proporsional & terpusat */
+  /* Keep circular risk gauges centered and responsive */
   .rm-svg,
   .dash-gauge-svg,
   .analysis-page .gauge-container svg,
@@ -548,21 +588,89 @@ body.sidebar-drawer-open {
     margin: 0 auto !important;
   }
 
-  /* Scrollbar tipis & rapi di bawah grafik */
+  /* Clear, visible horizontal scrollbar track & thumb */
   .dash-chart-wrapper::-webkit-scrollbar,
-  #workload-chart::-webkit-scrollbar,
   .analysis-page .chart-container::-webkit-scrollbar,
   .history-page .chart-container::-webkit-scrollbar,
   .reflection-page .chart-container::-webkit-scrollbar {
-    height: 5px;
+    height: 6px;
+  }
+
+  .dash-chart-wrapper::-webkit-scrollbar-track,
+  .analysis-page .chart-container::-webkit-scrollbar-track,
+  .history-page .chart-container::-webkit-scrollbar-track,
+  .reflection-page .chart-container::-webkit-scrollbar-track {
+    background: rgba(148, 163, 184, 0.12);
+    border-radius: 999px;
   }
 
   .dash-chart-wrapper::-webkit-scrollbar-thumb,
-  #workload-chart::-webkit-scrollbar-thumb,
   .analysis-page .chart-container::-webkit-scrollbar-thumb,
   .history-page .chart-container::-webkit-scrollbar-thumb,
   .reflection-page .chart-container::-webkit-scrollbar-thumb {
-    background: var(--color-border-strong, rgba(148, 163, 184, 0.35));
+    background: rgba(129, 140, 248, 0.55);
     border-radius: 999px;
+  }
+}
+
+
+/* --- Persistent Topbar / Navbar on Scroll (Desktop & Mobile) --- */
+.app-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 900 !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
+.public-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 900 !important;
+}
+
+.landing-page {
+  padding-top: 68px;
+}
+
+.landing-page .landing-nav {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 900 !important;
+}
+
+@media (max-width: 1023px) {
+  .app-topbar,
+  .public-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 900 !important;
+  }
+
+  .app-main,
+  .public-main {
+    padding-top: calc(var(--topbar-height, 60px) + 16px) !important;
+  }
+
+  /* Keep mobile sidebar drawer & backdrop above the fixed topbar */
+  .sidebar-overlay {
+    z-index: 990 !important;
+  }
+
+  .app-sidebar {
+    z-index: 1000 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-page {
+    padding-top: 60px;
   }
 }

@@ -196,7 +196,9 @@ export async function render(container, route) {
       .goal-progress-slider {
         -webkit-appearance: none; appearance: none;
         flex: 1; min-width: 110px; height: 8px; border-radius: 999px; cursor: pointer; outline: none;
-        background: linear-gradient(90deg, var(--slider-fill, var(--color-accent)) 0%, var(--slider-fill-end, #8B5CF6) var(--progress-pct, 0%), var(--color-bg) var(--progress-pct, 0%), var(--color-bg) 100%);
+        --thumb-pos: calc(8px + (100% - 16px) * var(--progress-val, 0) / 100);
+        margin: 0; padding: 0;
+        background: linear-gradient(90deg, var(--slider-fill, var(--color-accent)) 0%, var(--slider-fill-end, #8B5CF6) var(--thumb-pos), var(--color-bg) var(--thumb-pos), var(--color-bg) 100%);
         border: 1px solid var(--color-border);
       }
       .goal-progress-slider.complete {
@@ -220,7 +222,7 @@ export async function render(container, route) {
       .goal-btn-quick:disabled { opacity: 0.42; cursor: not-allowed; }
       .goal-btn-quick.complete { background: rgba(16, 185, 129, 0.14); color: #10B981; border-color: rgba(16, 185, 129, 0.35); }
       .goal-btn-quick.complete:hover { background: rgba(16, 185, 129, 0.22); }
-      .goal-notes { font-size: 0.8rem; color: var(--color-ink-muted); line-height: 1.5; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-border); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .goal-notes { font-size: 0.8rem; color: var(--color-ink-muted); line-height: 1.5; margin: auto 0 0 0; padding-top: 10px; border-top: 1px solid var(--color-border); min-height: 2.6rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .goals-empty { text-align: center; padding: 60px 24px; color: var(--color-ink-muted); grid-column: 1 / -1; }
       .goals-empty-icon { width: 72px; height: 72px; margin-bottom: 16px; opacity: 0.4; color: var(--color-accent); }
       .goals-empty p { margin: 0 0 8px; font-size: 1rem; color: var(--color-ink); font-weight: 500; }
@@ -351,7 +353,7 @@ export async function render(container, route) {
           const displayNotes = formatGoalText(goal.notes);
           const doneLabel = progress >= 100
             ? (isEnglishUI() ? '✓ Done' : '✓ Selesai')
-            : (t('statusCompleted') || 'Selesai');
+            : (isEnglishUI() ? 'Complete' : 'Selesai');
           return `
             <article class="goal-card" data-goal-id="${goal.id}">
               <div class="goal-card-header">
@@ -382,7 +384,7 @@ export async function render(container, route) {
                   <span class="goal-progress-badge ${progress >= 100 ? 'complete' : ''}">${progress}%</span>
                 </div>
                 <div class="goal-progress-controls">
-                  <input type="range" class="goal-progress-slider ${progress >= 100 ? 'complete' : ''}" style="--progress-pct: ${progress}%" min="0" max="100" step="5" value="${progress}" data-action="update-progress" aria-label="${t('goalProgress')}: ${progress}%">
+                  <input type="range" class="goal-progress-slider ${progress >= 100 ? 'complete' : ''}" style="--progress-val: ${progress}" min="0" max="100" step="5" value="${progress}" data-action="update-progress" aria-label="${t('goalProgress')}: ${progress}%">
                   <button class="goal-btn-quick" data-action="quick-plus10" aria-label="+10%" ${progress >= 100 ? 'disabled' : ''}>+10%</button>
                   <button class="goal-btn-quick ${progress >= 100 ? 'complete' : ''}" data-action="quick-complete" aria-label="${doneLabel}">${doneLabel}</button>
                 </div>
@@ -472,7 +474,7 @@ function addEventListeners(container, studentId) {
       const goalId = card?.dataset.goalId;
       if (!goalId) return;
       const val = parseInt(e.target.value);
-      e.target.style.setProperty('--progress-pct', `${val}%`);
+      e.target.style.setProperty('--progress-val', val);
       if (val >= 100) e.target.classList.add('complete');
       else e.target.classList.remove('complete');
       const badge = card.querySelector('.goal-progress-badge');
@@ -487,7 +489,7 @@ function addEventListeners(container, studentId) {
         completeBtn.classList.toggle('complete', val >= 100);
         completeBtn.textContent = val >= 100
           ? (isEnglishUI() ? '✓ Done' : '✓ Selesai')
-          : (t('statusCompleted') || 'Selesai');
+          : (isEnglishUI() ? 'Complete' : 'Selesai');
       }
     });
     slider.addEventListener('change', async e => {

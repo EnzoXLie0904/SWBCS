@@ -10,6 +10,13 @@ import { workloadReportRepo } from '../store.js';
 import { formatDate, formatDateTime } from '../utils/date.js';
 import { showToast, showModal, confirmDialog } from '../ui.js';
 import { renderTrendChart } from '../charts.js';
+
+function formatHistoryDate(dateInput) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '—';
+  const locale = t('navTasks') === 'Tasks' ? 'en-GB' : 'id-ID';
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+}
 import { fmtHours } from '../utils/date.js';
 
 export async function render(container, route) {
@@ -38,7 +45,7 @@ export async function render(container, route) {
 
   // Find peak report (for date)
   const peakReport = reports.find(r => r.workloadRatio === peakRatio);
-  const peakDate = peakReport ? formatDate(new Date(peakReport.analysisDate)) : '—';
+  const peakDate = peakReport ? formatHistoryDate(new Date(peakReport.analysisDate)) : '—';
 
   // Calculate delta trend for latest ratio (vs previous report)
   let deltaValue = 0;
@@ -157,7 +164,7 @@ export async function render(container, route) {
             <div class="history-stat-value-row">
               <span class="history-stat-value mono">${peakRatio > 0 ? Math.round(peakRatio) + '%' : '—'}</span>
             </div>
-            ${peakRatio > 0 ? `<span class="history-stat-sub">${peakDate} · ${highRiskCount} ${t('highRiskReportsCard').toLowerCase()}</span>` : ''}
+            ${peakRatio > 0 ? `<span class="history-stat-sub">${peakDate} · ${highRiskCount} ${(highRiskCount === 1 ? t('highRiskReportsCard').replace(/s$/i, '') : t('highRiskReportsCard')).toLowerCase()}</span>` : ''}
           </div>
         </article>
         <article class="history-stat-card" role="listitem">
@@ -272,6 +279,40 @@ export async function render(container, route) {
       analysisWindowDays: r.analysisWindowDays
     }));
     renderTrendChart('trend-chart', chartData, { width: 920, height: 270 });
+
+    const chronologicalReports = reports.slice().reverse();
+    const chartSvg = container.querySelector('#trend-chart svg');
+    if (chartSvg) {
+      const circles = [...chartSvg.querySelectorAll('circle')]
+        .filter(c => c.hasAttribute('cx'))
+        .sort((a, b) => parseFloat(a.getAttribute('cx')) - parseFloat(b.getAttribute('cx')));
+      const clusters = [];
+      for (const circle of circles) {
+        const cx = parseFloat(circle.getAttribute('cx'));
+        const last = clusters[clusters.length - 1];
+        if (last && Math.abs(last.cx - cx) <= 2) {
+          last.circles.push(circle);
+        } else {
+          clusters.push({ cx, circles: [circle] });
+        }
+      }
+      clusters.forEach((cluster, idx) => {
+        const targetReport = chronologicalReports[idx];
+        if (!targetReport) return;
+        cluster.circles.forEach(c => {
+          c.style.cursor = 'pointer';
+          c.setAttribute('role', 'button');
+          c.setAttribute('tabindex', '0');
+          c.addEventListener('click', () => showReportDetail(targetReport));
+          c.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              showReportDetail(targetReport);
+            }
+          });
+        });
+      });
+    }
   }
 
   addEventListeners(container, studentId, reports);
@@ -426,6 +467,26 @@ function addEventListeners(container, studentId, reports) {
   });
 }
 
+function formatReportReason(reason) {
+  const text = String(reason || '');
+  const isEn = t('navTasks') === 'Tasks';
+  if (!isEn) return text;
+
+  return text
+    .replace(
+      /^Total estimasi\s+([\d.,]+)\s*jam\s+vs\s+waktu tersedia\s+([\d.,]+)\s*jam\s*\(([^)]+)\)/i,
+      'Total estimated $1h vs available study time $2h ($3)'
+    )
+    .replace(
+      /^(\d+)\s+deadline\s+dalam\s+(\d+)\s*jam/i,
+      (_, count, hrs) => `${count} ${Number(count) === 1 ? 'deadline' : 'deadlines'} within ${hrs} hours`
+    )
+    .replace(/^Tugas terlambat:\s*/i, 'Overdue tasks: ')
+    .replace(/^Ada\s+(\d+)\s+tugas terlambat/i, (_, n) => `${n} overdue ${Number(n) === 1 ? 'task' : 'tasks'}`)
+    .replace(/^Tidak ada waktu belajar tersedia.*/i, 'No available study hours scheduled in this window')
+    .replace(/\bjam\b/gi, 'h');
+}
+
 function showReportDetail(report) {
   const taskHoursFmt = fmtHours(report.totalTaskHours);
   const availHoursFmt = fmtHours(report.availableHours);
@@ -452,16 +513,16 @@ function showReportDetail(report) {
         <div class="detail-section">
           <h4>${t('reportDetailReasons')}</h4>
           <ul class="reasons-list">
-            ${report.reasons.map(r => `<li>${r}</li>`).join('')}
+            ${report.reasons.map(r => `<li>${formatReportReason(r)}</li>`).join('')}
           </ul>
         </div>
 
         ${report.collisionDetails ? `
           <div class="detail-section">
             <h4>${t('reportDetailCollisions')}</h4>
-            <p>${t('collisionWindow')}: ${formatDate(new Date(report.collisionDetails.windowStart))} – ${formatDate(new Date(report.collisionDetails.windowEnd))}</p>
+            <p>${t('collisionWindow')}: ${formatHistoryDate(new Date(report.collisionDetails.windowStart))} – ${formatHistoryDate(new Date(report.collisionDetails.windowEnd))}</p>
             <div class="collision-tasks">
-              ${report.collisionDetails.tasks.map(t => `<span class="collision-task-badge">${t.title} (${formatDate(new Date(t.dueDate))})</span>`).join('')}
+              ${report.collisionDetails.tasks.map(t => `<span class="collision-task-badge">${t.title} (${formatHistoryDate(new Date(t.dueDate))})</span>`).join('')}
             </div>
           </div>
         ` : ''}
@@ -470,7 +531,7 @@ function showReportDetail(report) {
           <div class="detail-section">
             <h4>${t('reportDetailOverdue')}</h4>
             <ul class="overdue-list">
-              ${report.overdueTasks.map(t => `<li>${t.title} (${t.courseName || ''}) - ${t.dueDate ? formatDate(new Date(t.dueDate)) : ''}</li>`).join('')}
+              ${report.overdueTasks.map(t => `<li>${t.title} (${t.courseName || ''}) - ${t.dueDate ? formatHistoryDate(new Date(t.dueDate)) : ''}</li>`).join('')}
             </ul>
           </div>
         ` : ''}

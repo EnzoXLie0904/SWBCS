@@ -1437,3 +1437,14 @@
 [data-theme="light"] .reflection-page .support-suggest-footer {
   border-color: var(--color-border);
 }
+
+/* === Fix Stat Card Pill Width (fit-content) === */
+.reflection-page .reflection-stat-card .stat-delta,
+.reflection-page .reflection-stat-card .stat-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  white-space: nowrap;
+}
