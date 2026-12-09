@@ -105,7 +105,7 @@ const ROUTES = {
 
   // Role-specific portal routes (use role-portal view)
   '/advisor': { view: 'advisor-portal', auth: true, role: 'advisor', title: 'Portal Academic Advisor' },
-  '/counselor': { view: 'role-portal', auth: true, role: 'counselor', title: 'Portal Counselor' },
+  '/counselor': { view: 'counselor-portal', auth: true, role: 'counselor', title: 'Portal Counselor' },
   '/admin': { view: 'role-portal', auth: true, role: 'admin', title: 'Portal Student Support Admin' },
 
   // Admin routes (require admin role) - legacy admin panel
