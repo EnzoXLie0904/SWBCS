@@ -2139,3 +2139,111 @@
     background-image: none;
   }
 }
+
+/* === SWBCS Task Funds Polish === */
+.tasks-page .page-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.task-funds-summary:empty {
+  display: none;
+}
+
+.funds-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 10px;
+  background: var(--color-card);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.funds-summary-pill:hover {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+}
+
+.funds-summary-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.funds-summary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.funds-summary-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-muted);
+}
+
+.funds-summary-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #34D399;
+}
+
+.funds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #34D399;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  width: fit-content;
+}
+
+.funds-badge--inline {
+  margin-top: 6px;
+}
+
+.funds-badge--card {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .funds-summary-pill {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+[data-theme="light"] .funds-summary-icon {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+}
+
+[data-theme="light"] .funds-summary-value,
+[data-theme="light"] .funds-badge {
+  color: #059669;
+}
+
+[data-theme="light"] .funds-badge {
+  background: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.24);
+}

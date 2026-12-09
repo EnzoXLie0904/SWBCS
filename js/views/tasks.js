@@ -51,7 +51,17 @@ export async function render(container, route) {
               const allTasks = taskRepo.getByStudent(studentId);
               const activeTasks = allTasks.filter(t => t.status !== 'Completed');
               const totalFunds = activeTasks.reduce((sum, t) => sum + (Number(t.fundsNeeded) || 0), 0);
-              return totalFunds > 0 ? `<span class="funds-badge">${t('totalActiveFunds')}: ${formatRupiah(totalFunds)}</span>` : '';
+              return totalFunds > 0 ? `
+                <div class="funds-summary-pill">
+                  <span class="funds-summary-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+                  </span>
+                  <div class="funds-summary-meta">
+                    <span class="funds-summary-label">${t('totalActiveFunds')}</span>
+                    <span class="funds-summary-value">${formatRupiah(totalFunds)}</span>
+                  </div>
+                </div>
+              ` : '';
             })()}
           </div>
           <button class="btn btn-primary" data-action="add-task">
@@ -219,7 +229,7 @@ function renderTasksContentHtml(studentId, courses) {
                   const overdue = isOverdue(task.dueDate) && task.status !== 'Completed';
                   const dueSoon = isDueSoon(task.dueDate) && task.status !== 'Completed';
                   const fundsNeeded = Number(task.fundsNeeded) || 0;
-                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--inline">${formatRupiah(fundsNeeded)}</span>` : '';
+                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--inline"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>${formatRupiah(fundsNeeded)}</span>` : '';
                   return `
                     <tr class="${overdue ? 'overdue' : ''} ${dueSoon ? 'due-soon' : ''}" data-task-id="${task.id}">
                       <td>
@@ -285,7 +295,7 @@ function renderTasksContentHtml(studentId, courses) {
                   const dueDate = new Date(task.dueDate);
                   const overdue = isOverdue(task.dueDate) && task.status !== 'Completed';
                   const fundsNeeded = Number(task.fundsNeeded) || 0;
-                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--card">${formatRupiah(fundsNeeded)}</span>` : '';
+                  const fundsBadge = fundsNeeded > 0 ? `<span class="funds-badge funds-badge--card"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>${formatRupiah(fundsNeeded)}</span>` : '';
                   return `
                     <article class="task-card ${overdue ? 'overdue' : ''}" draggable="true" data-task-id="${task.id}" role="listitem" tabindex="0">
                       <div class="task-card-header">
